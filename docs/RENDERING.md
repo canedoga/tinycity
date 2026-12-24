@@ -164,3 +164,19 @@ dye por paleta** porque:
 Próximo passo técnico: Fase 1 — assar `makePerson` em atlas de 8 direções (ou um subconjunto
 canônico, a decidir) com máscara de dye por região, e comparar lado a lado com os crops do
 Habbo/Stardew.
+
+## 6. Questão em aberto (não resolvida silenciosamente)
+
+Este documento e `docs/STACK.md` travam **PixiJS** como compositor runtime (sprites 2D puros,
+ordenação por profundidade, sem geometria 3D por frame) — é também o que a issue do Plane
+"PixiJS compositor — sprites em cena 2D isométrica" assume como plano.
+
+Experimentos mais recentes (fora deste repositório, em `docs/AESTHETIC.md` §8.1 "HD-2D") foram
+na direção oposta: **sprite 2D posicionado dentro de uma cena 3D real** (Three.js), recebendo
+luz e sombra da cena como um objeto físico — o modelo Octopath Traveler/HD-2D, não o modelo
+Habbo/PixiJS puro. As duas arquiteturas têm implicações técnicas diferentes (compositor 2D vs.
+motor 3D com sprites como billboards) e não foram reconciliadas.
+
+**Isto é uma decisão em aberto, não uma correção silenciosa do que está travado.** Antes da
+Fase 1 do compositor (PixiJS ou Three.js+billboard), validar as duas abordagens lado a lado
+contra o mesmo atlas de sprite e decidir com evidência visual — não por preferência a priori.

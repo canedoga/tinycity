@@ -15,6 +15,24 @@ estilo Habbo/Bloxburg/Brookhaven:
 Economia, carreira, crime e a escada de status são **profundidade de longo prazo** (o motivo de
 voltar amanhã), **não** o que acontece no minuto a minuto.
 
+## Pilares de design
+
+Toda funcionalidade deve servir pelo menos um destes pilares. Se não serve nenhum, não entra.
+
+- **Presença** — estar no mundo deve ser agradável mesmo sem executar tarefas.
+- **Identidade visível** — a identidade do jogador é reconhecível por aparência, propriedade e criação.
+- **Interdependência social** — jogadores têm motivos naturais para interagir e depender uns dos outros.
+- **Propriedade significativa** — propriedades e objetos possuem história, utilidade e significado.
+- **Progressão acessível** — um jogador novo ou não pagante consegue participar da sociedade.
+- **Autenticidade costeira** — a cidade tem identidade própria, coerência cultural e espacial.
+
+## Anti-goals
+
+Não é um simulador de planilhas com cidade decorativa, GTA multiplayer centrado em violência,
+idle game disfarçado de mundo social, jogo que depende de obrigações diárias, plataforma de
+especulação financeira, metaverso genérico sem identidade cultural, nem reprodução de Habbo,
+Sims ou Brookhaven. Pagar nunca deve ser a única maneira de obter reconhecimento.
+
 ## Core loop (três escalas)
 - **60s:** fazer algo que progride/ganha (trabalho, ação social, mexer no seu espaço).
 - **1 sessão:** converter ganho em **status visível** (comprar um raro, melhorar o espaço, mostrar).
@@ -29,6 +47,13 @@ voltar amanhã), **não** o que acontece no minuto a minuto.
 - **Estética "tiny-realista"** render 3D, cliente web-nativo (zero-fricção "abre o link e tá dentro").
 - **Status visível, nunca por confronto.** Expresso pelo espaço/raros/fit, notado no convívio.
 - **Crime/carreira/empresa** = camadas opcionais de profundidade, não o core do minuto a minuto.
+  Referências: Sims (profissão com progressão e identidade), SimCompanies (cadeia produtiva
+  entre jogadores), BitLife (escolhas com consequência de longo prazo), GTA (crime como caminho
+  alternativo de status). **Risco a resolver antes de implementar:** se crime for mais lucrativo
+  ou mais divertido que as alternativas legais, todo mundo vira criminoso e a economia legítima
+  colapsa. Antes de prototipar, estudar como esses jogos equilibram risco/recompensa entre
+  caminhos legais e ilegais, e como a interdependência social pode criar pressão natural contra
+  o desequilíbrio. Documentar a análise antes de implementar — não está feito ainda.
 - **Moeda dupla** (grátis ganha jogando + premium) pra manter não-pagante dentro da economia de status.
 
 ## Cortado do v1 (não sustenta o loop de status; são os 2 problemas mais difíceis de MP)

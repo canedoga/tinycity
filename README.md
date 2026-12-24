@@ -15,8 +15,11 @@ inspirada no Rio de Janeiro — cidade + praia + encosta + natureza, estética
 - Protótipo anterior de quarteirão: [prototypes/tiny-street-real.html](prototypes/tiny-street-real.html) (91 pegadas OSM reais) e [prototypes/tiny-street-procedural.html](prototypes/tiny-street-procedural.html).
 - Próximo: industrializar a família **pessoas** (rig + clipes + catálogo curado) e validar snapshot offline/CI.
 
+## Para agentes
+- [AGENTS.md](AGENTS.md) — contrato operacional: contexto, autonomia, qualidade, entrega. Leia antes de implementar.
+
 ## Docs
-- [docs/RENDERING.md](docs/RENDERING.md) — o que está de fato confirmado (por fonte) sobre renderização do Habbo, Stardew e escala de servidor; correção de uma hipótese anterior; decisão de pipeline.
+- [docs/RENDERING.md](docs/RENDERING.md) — o que está de fato confirmado (por fonte) sobre renderização do Habbo, Stardew e escala de servidor; correção de uma hipótese anterior; decisão de pipeline; questão em aberto (PixiJS vs. sprite-em-cena-3D) ainda não resolvida.
 - [docs/BUSINESSES.md](docs/BUSINESSES.md) — qualquer quarto pode virar negócio: furni por vertical, bots pra tirar o peso de operar, e o loop social que isso destrava.
 - [docs/ASSETS.md](docs/ASSETS.md) — o que os repos do Habbo ensinaram, Habbo × The Sims × Stardew × MiniWorld, contrato de estilo, look strings reproduzíveis, pipeline e limites.
 - [docs/AESTHETIC.md](docs/AESTHETIC.md) — aprendizados do MiniWorld, pipeline estético aplicado ao prédio real, limites e próximos passos.
