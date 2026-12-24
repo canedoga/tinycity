@@ -42,6 +42,55 @@ voltar amanhã), **não** o que acontece no minuto a minuto.
 - Raros com **ID único numerado** (modelo LTD do Habbo) + raros de evento que dinheiro não compra.
 - Objetivo: reinvestir no projeto / custear desenvolvimento, não "ficar rico".
 
+## Customização de personagem (travado)
+
+### Body types (6, discretos)
+
+| Tipo | Visual | Como se obtém |
+|---|---|---|
+| Magro | Ombros estreitos, membros finos | Criação de personagem (grátis) |
+| Padrão | Proporção média | Criação de personagem (grátis) |
+| Forte | Ombros largos, braços definidos | Academia (tempo + $$$ in-game) |
+| Gordo | Barriga, rosto redondo | Consequência de hábitos in-game |
+| Musculoso | V-shape, definição | Academia intensiva (mais tempo + $$$) |
+| Fisiculturista | Hipertrofia extrema, veias, volume | Academia + dieta + dedicação longa |
+
+Body type não é cosmético instantâneo — é **progressão real**. Frequentar academia
+(negócio de outro jogador!) muda o corpo ao longo de semanas. Hábitos alimentares
+in-game afetam. É mecânica de Sims com consequência social de GTA.
+
+### Rosto (tiers por $$$ in-game, não dinheiro real)
+
+**Grátis (estilo FIFA "quick match"):**
+- 8-12 presets de rosto (já reconhecíveis e bonitos)
+- Cor de pele (paleta completa — NUNCA cobrar por representação)
+- Cor e estilo de cabelo (10-15 estilos base)
+- Cor dos olhos
+- Barba (3-4 estilos)
+
+**Pago ($$$ in-game):**
+- Ajuste facial fino (nariz, queixo, maçã do rosto)
+- Mais cabelos (20-30 extras)
+- Cicatrizes, sardas, pintas, maquiagem
+- Tatuagens
+
+**Prestige (muito $$$ ou conquista):**
+- Rosto totalmente custom (slider fino)
+- Tatuagens exclusivas
+- Cortes de salão (negócio de outro jogador!)
+
+**Filosofia:** identidade começa pela roupa (como Habbo — todo mundo reconhecível
+pelo outfit), evolui pro rosto (como GTA — identidade pessoal forte) conforme o
+jogador investe tempo e dinheiro in-game. Ninguém se sente excluído no tier grátis.
+
+### Mesh pipeline (implicação técnica)
+
+Cada body type = mesh base separado (ou morph targets no mesmo GLB).
+Cada face preset = mesh de rosto separado (snap no bone da cabeça).
+Features pagas = peças modulares (nariz, queixo, olhos).
+A forja bake resolve o custo: renderiza uma vez, serve pra sempre — 6 body types ×
+12 faces × N roupas é custo de bake time, não runtime.
+
 ## Em aberto (decidir)
 - **Rio-específico vs. costeiro-genérico** — a estética (Habbo open-world + cidade/praia/natureza)
   está travada; a "brasilidade explícita" é adiável (pode testar a estética sem decidir isso).

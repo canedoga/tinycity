@@ -1,0 +1,934 @@
+<!doctype html>
+<!--
+  ============================================================================
+  PIXEL ART LAB — CAMINHO B (clean-room, 100% canvas 2D, zero dependências)
+  ============================================================================
+  Protótipo de sprite 64×110 indexado por pixel, montado em camadas (corpo →
+  roupas → cabelo → acessórios), com troca de paleta em runtime, 8 direções,
+  animações e zoom 4×. TODO o desenho abaixo é original e gerado por código:
+  nenhum sprite, código ou nome da Sulake/renascer foi copiado. Pesquisa feita
+  em 2026-12-24 apenas como referência factual; nenhum asset externo é shipped.
+
+  ----------------------------------------------------------------------------
+  1) HABBO — COMO O AVATAR É MONTADO (layering)
+  ----------------------------------------------------------------------------
+  - O avatar é um "paper doll" 2D: uma figure string "tipo-setId-cor1-cor2..."
+    (ex.: hd-180-1.hr-828-31.ch-210-66.lg-270-82.sh-290-80) é resolvida contra
+    figuredata/figuremap em partes bitmap (h_std_hr_4_2_0 etc.).
+  - Partes conhecidas (Nitro AvatarFigurePartType): bd corpo, sh sapatos, lg
+    pernas, ch tronco, wa/ca acessórios de cintura/peito, hd cabeça, hr cabelo,
+    fa/ea acessórios de rosto/olho, ha/he chapéu/extra, cc casaco, cp estampa,
+    lh/rh mãos, ls/rs mangas, li/ri itens de mão.
+  - A ordem NÃO é uma lista fixa de tipos: o cliente ordena body parts pela
+    distância à câmera após rotação Y (Nitro AvatarModelGeometry.getBodyPartsAtAngle
+    + AvatarImage desenha os containers de trás para frente). Os "body parts"
+    agrupam itens: torso [bd,bds,ch,sh,lg,ss,cp,wa,cc,ca], braços, cabeça
+    [hd,fc,ey,hr,hrb,fa,ea,ha,he], itens de mão etc. O renderer comunitário
+    Open Hotel (AvatarImageCache.js) segue a mesma ideia de compor e ordenar.
+  - Nosso protótipo troca a ordem dinâmica 3D por uma ordem 2D fixa e explicável:
+    sombra → bolsa (fundo) → corpo → sapatos → roupas → cabelo → acessórios.
+    Isso é uma simplificação deliberada de protótipo, não uma cópia do runtime.
+
+  ----------------------------------------------------------------------------
+  2) RECOLORAÇÃO — MECANISMOS REAIS x ESCOLHA DO PROTÓTIPO
+  ----------------------------------------------------------------------------
+  - No cliente Flash/Habbo original (e no porte Nitro), cada parte recebe um
+    ColorTransform/tint multiplicativo por parte (filtro de cor), não uma troca
+    de paleta indexada. É rápido, mas "multiplica" o sombreado existente e tem
+    dificuldade com matizes muito diferentes. Existe também um caminho separado
+    de palette-map para assets em tons de cinza/indexados.
+  - Open Hotel calcula tints por parte e aplica mesclagem/ColorTransform antes
+    de compor o bitmap; figuredata define paletas (palette id + índice de cor).
+  - Universal LPC Generator usa recoloração por paleta via shader WebGL (com
+    fallback CPU): mapeia cores de origem → destino com tolerância ±1 por canal,
+    paletas de 1–32 cores, uma imagem base por sprite.
+  - Nosso protótipo usa paleta indexada de verdade: cada pixel é um token
+    (papel, sombra 0..4), nunca um RGB. A cor final só existe na composição.
+    Trocar uma paleta é trocar a LUT → zero re-render das partes, variações
+    arbitrarily diferentes (até matiz oposta) sem arte extra. Custo: o asset
+    precisa nascer indexado; arte RGB/fotográfica exige quantização antes.
+  - Alternativas comuns: (a) paleta indexada/LUT por papel (escolhida);
+    (b) LUT em shader (WebGL/Canvas); (c) tint multiplicativo (Habbo-like);
+    (d) máscaras de dye region + HSL; (e) arquivos de variantes pré-gerados.
+    (a) é a mais limpa para pixel art e a que melhor demonstra o pipeline.
+
+  ----------------------------------------------------------------------------
+  3) RESOLUÇÃO, DIREÇÕES E ANIMAÇÕES
+  ----------------------------------------------------------------------------
+  - Saída pública do imager (via mirror habboassets.com/imaging/avatar.png,
+    observado em 2026-12-24): size=n → PNG 64×110; size=l → PNG 128×220.
+    O geometry interno do Nitro (HabboAvatarGeometry) declara canvas "h"
+    vertical 90×130 (e "sh" 45×72); os sprites são trimados/offsetados dentro
+    desse canvas, então 90×130 NÃO é o tamanho do PNG final. Guardamos as duas
+    referências e usamos 64×110 no protótipo (1× lógico), com zoom 4×.
+  - Direções: 0..7 no sentido horário (8 posições). Renderizadores comunitários
+    economizam arte espelhando os 3 quartos traseiros/dianteiros: Open Hotel
+    usa calcFlip(d) = d>3 && d<7 ? 6-d : d; o atlas público traz direções 0..7.
+    O protótipo desenha 5 vistas-base (frente, 3/4 frente-esq., perfil esq.,
+    3/4 costas-esq., costas) e espelha horizontalmente 3 delas para as direções
+    opostas (1↔7, 2↔6, 3↔5). Iluminação espelha junto (limitação assumida).
+  - Animações: Nitro organiza ações por partes (std, wlk, wav, etc.) e frames.
+    Dados de exemplo de walk têm 4 frames. O protótipo implementa idle (respiração
+    + piscada), walk (4 frames, passada alternada) e wave (braço levantado).
+    São animações originais curtas, não frames extraídos de nenhum cliente.
+
+  ----------------------------------------------------------------------------
+  4) GERADORES OPEN-SOURCE / CC0 (pesquisa)
+  ----------------------------------------------------------------------------
+  - Universal LPC Spritesheet Character Generator (LiberatedPixelCup no GitHub)
+    é a referência mais forte: definições em sheet_definitions/ e
+    palette_definitions/; renderer compõe layer_1..layer_9 ordenando por zPos
+    (menor primeiro); recolor por shader WebGL com fallback CPU; frame clássico
+    LPC 64×64 (armas/ferramentas grandes usam 128/192); caminhada clássica em
+    4 direções cardeais (ULPC adiciona muito mais: run, idle, jump, climb,
+    combat etc.). Licença: o CÓDIGO do gerador é GPL-3.0 e a ARTE é mista
+    (CC0, CC-BY, CC-BY-SA, OGA-BY, GPL) por asset, com créditos obrigatórios
+    exceto CC0 — NÃO é um pacote uniformemente CC0. Usar só com auditoria de
+    licenças por peça; não é compatível com "copiar e esquecer".
+  - CC0 de verdade e fáceis de usar: Ninja Adventure (pixel-boy, itch.io, top-down
+    16×16, grande volume de sprites/mapas) e packs Kenney (CC0). Porém não são
+    paper-doll de camadas nem têm o formato 64×110: servem como tiles/props ou
+    base de estudo, não como sistema pronto de avatar.
+  - LPC Revised / ULPC (ElizaWy, JaidynReiman e outros) trazem bases e animações
+    extras; continuam sob a licença por asset do repositório ULPC.
+
+  ----------------------------------------------------------------------------
+  5) GERADORES DE PIXEL ART COM IA (estado observado em 2026; muda rápido)
+  ----------------------------------------------------------------------------
+  - Retro Diffusion: forte em pixel art "de verdade", plugin nativo Aseprite,
+    export de sheets/JSON, ferramentas de rotação/kit e animação com 4 ou 8
+    direções; também oferece recolor/paleta (converter para paleta Lospec etc.).
+  - PixelLab: upload de conceito + rotação em 8 vistas (Rotate) e
+    animação-a-animação para manter personagem; APIs/ferramentas para Aseprite.
+  - Layer.ai, SpriteFusion e similares vendem "personagem consistente" e folhas
+    de sprite 16–64 px; SpriteFusion mantém ferramenta open-source de normais
+    (não é gerador de personagem). Qualidade/consistência varia por prompt.
+  - Limites práticos: IA não garante grelha nativa 64×110, alinhamento de frames
+    entre direções, camadas separadas (corpo/roupa/cabelo) nem paleta indexada
+    estável; quase sempre exige pós-processo (quantizar, limpar pixels, separar
+    camadas, corrigir sombras/outline) e revisão de licença/proveniência. Para
+    avatar componível, o caminho confiável continua sendo arte indexada em
+    camadas + recoloração por paleta (como este protótipo).
+
+  ----------------------------------------------------------------------------
+  6) FONTES CONSULTADAS
+  ----------------------------------------------------------------------------
+  - https://dev.to/trickstival/habbo-avatar-rendering-basics-4cg6
+  - https://github.com/billsonnn/nitro-renderer (HabboAvatarGeometry.ts,
+    AvatarModelGeometry.ts, AvatarImage.ts, AvatarFigurePartType.ts)
+  - https://github.com/habbolab/openclient (AvatarImageCache.js)
+  - https://github.com/open-hotel/open-hotel-client (structure-migration,
+    src/game/imager/avatar)
+  - https://www.habboassets.com/imaging/avatar.png (PNG 64×110 / 128×220)
+  - https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
+    (README.md, ARCHITECTURE.md, PALETTE_RECOLOR_GUIDE.md, sheet_definitions/)
+  - https://retrodiffusion.ai/ai-pixel-art-animation-generator e
+    https://retrodiffusion.ai/aseprite-ai-plugin
+  - https://www.pixellab.ai/docs/tools/rotate
+  - https://layer.ai/use-cases/pixel-character-maker
+  - https://pixel-boy.itch.io/ninja-adventure-asset-pack
+  - Pesquisa interna do repo: data/research/research-habbo-rendering.md,
+    docs/ASSETS.md, docs/RENDERING.md
+  ----------------------------------------------------------------------------
+  PROTÓTIPO: arte original gerada por código; sem Three.js; sem assets externos.
+  ============================================================================
+-->
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Art Lab — Caminho B (clean-room)</title>
+<style>
+  :root {
+    --bg:#14141e; --surface:#1c1c2a; --surface2:#181824; --border:#2a2a3e;
+    --text:#c8c8d8; --dim:#6e6e88; --accent:#3ea88b; --accent2:#e8b45a;
+    --checker: repeating-conic-gradient(#1a1a28 0% 25%, #20202e 0% 50%) 50%/16px 16px;
+  }
+  * { box-sizing:border-box; margin:0; }
+  html, body { min-height:100%; background:var(--bg); color:var(--text);
+    font:12px/1.5 'JetBrains Mono','Fira Code','DejaVu Sans Mono',monospace; }
+  body { padding:18px 20px 28px; }
+  .wrap { max-width:1160px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+
+  header { display:flex; gap:16px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; }
+  .brand h1 { font-size:16px; color:var(--accent); letter-spacing:0.01em; }
+  .brand p { color:var(--dim); font-size:11px; max-width:760px; margin-top:3px; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+  .badge { font-size:10px; padding:2px 7px; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--dim); white-space:nowrap; }
+  .badge b { color:var(--accent); font-weight:600; }
+  .top-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+  button { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border);
+    border-radius:6px; padding:6px 11px; cursor:pointer; white-space:nowrap; transition:background .12s,border-color .12s,color .12s; }
+  button:hover { background:var(--border); }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#0a0a12; font-weight:700; }
+  button.primary:hover { background:#4cc29e; }
+  button.ghost { background:transparent; }
+  button[aria-pressed="true"].seg { background:var(--accent); color:#0a0a12; border-color:var(--accent); font-weight:700; }
+
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:14px; }
+  .card-title { font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--dim);
+    display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .card-title .r { letter-spacing:0; text-transform:none; color:var(--dim); font-size:10px; }
+
+  .layout { display:grid; grid-template-columns:minmax(300px, 404px) minmax(0, 1fr); gap:14px; align-items:start; }
+  @media (max-width: 860px) { .layout { grid-template-columns:1fr; } }
+
+  /* ---- palco ---- */
+  .stage-card { display:flex; flex-direction:column; gap:11px; }
+  .stage-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .stage-head .who { color:var(--dim); font-size:10px; letter-spacing:0.08em; text-transform:uppercase; }
+  .stage-head .who b { color:var(--text); font-weight:600; letter-spacing:0; }
+  .zoom-group { display:inline-flex; gap:4px; }
+  .zoom-group button { padding:3px 7px; font-size:10px; border-radius:5px; }
+  .stage-shell { display:flex; justify-content:center; align-items:flex-start; min-height:220px; }
+  .stage-wrap { line-height:0; border:1px solid var(--border); border-radius:4px; overflow:hidden;
+    background:var(--checker); box-shadow:0 0 0 1px #0e0e16 inset; }
+  .stage-wrap canvas { display:block; image-rendering:pixelated; }
+  .playbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .playbar .sep { flex:1; }
+  .action-group { display:inline-flex; gap:4px; flex-wrap:wrap; }
+  .action-group button { padding:5px 9px; font-size:11px; }
+  .frame-dots { display:inline-flex; gap:4px; align-items:center; }
+  .frame-dots i { width:5px; height:5px; border-radius:50%; background:var(--border); display:block; }
+  .frame-dots i.on { background:var(--accent); }
+  .hint { font-size:10px; color:var(--dim); }
+  .hint kbd { font:inherit; color:var(--text); border:1px solid var(--border); border-bottom-width:2px;
+    border-radius:3px; padding:0 4px; background:var(--bg); }
+
+  /* ---- painel ---- */
+  .panel { display:flex; flex-direction:column; gap:14px; }
+  .pal-row { display:grid; grid-template-columns:96px minmax(0,1fr); gap:10px; align-items:center; padding:6px 0; }
+  .pal-row + .pal-row { border-top:1px dashed #232336; }
+  .pal-label { display:flex; flex-direction:column; gap:1px; }
+  .pal-label b { font-size:11px; font-weight:600; color:var(--text); }
+  .pal-label span { font-size:10px; color:var(--accent2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .swatches { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .swatch { width:31px; height:23px; padding:0; border-radius:5px; border:2px solid transparent;
+    background:linear-gradient(135deg, var(--c4) 0 34%, var(--c2) 34% 67%, var(--c0) 67% 100%);
+    box-shadow:0 0 0 1px #0d0d16; position:relative; cursor:pointer; }
+  .swatch:hover { transform:translateY(-1px); }
+  .swatch[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 2px #0e0e16, 0 0 0 3px var(--accent); }
+  .swatch::after { content:""; position:absolute; inset:-4px; border-radius:8px; }
+
+  .toggles { display:flex; gap:7px; flex-wrap:wrap; }
+  .chip { padding:5px 10px; border-radius:999px; font-size:11px; background:var(--surface2); }
+  .chip[aria-pressed="true"] { border-color:#3d6f63; color:#e6fff7; background:#1f3a36; }
+  .chip[aria-pressed="true"]::before { content:"● "; color:var(--accent); }
+  .chip[aria-pressed="false"]::before { content:"○ "; color:var(--dim); }
+
+  .layer-list { display:flex; flex-direction:column; gap:5px; }
+  .layer-item { display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:5px;
+    background:var(--surface2); border:1px solid transparent; cursor:pointer; user-select:none; font-size:11px; }
+  .layer-item:hover { border-color:var(--border); }
+  .layer-item input { accent-color:var(--accent); margin:0; }
+  .layer-item .ord { color:var(--dim); font-size:10px; width:14px; }
+  .layer-item .nm { flex:1; }
+  .layer-item .tag { font-size:9px; color:var(--dim); }
+  .layer-item.off .nm { color:var(--dim); text-decoration:line-through; }
+
+  /* ---- tiras ---- */
+  .dir-grid { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:8px; }
+  @media (max-width: 1000px) { .dir-grid { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  @media (max-width: 520px) { .dir-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .dir-tile { padding:0; border-radius:6px; background:var(--surface2); border:1px solid var(--border);
+    overflow:hidden; text-align:center; display:flex; flex-direction:column; }
+  .dir-tile canvas { display:block; width:100%; height:auto; image-rendering:pixelated;
+    background:repeating-conic-gradient(#1a1a28 0% 25%, #20202e 0% 50%) 50%/8px 8px; }
+  .dir-tile .cap { font-size:10px; color:var(--dim); padding:4px 2px 5px; border-top:1px solid var(--border); }
+  .dir-tile .cap b { color:var(--text); font-weight:600; }
+  .dir-tile[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .dir-tile[aria-pressed="true"] .cap { color:#dffff6; background:#1e3833; }
+  .dir-tile[aria-pressed="true"] .cap b { color:var(--accent); }
+
+  .layer-strip { display:flex; gap:10px; flex-wrap:wrap; }
+  .layer-tile { flex:1 1 118px; min-width:112px; max-width:150px; border:1px solid var(--border);
+    border-radius:6px; overflow:hidden; background:var(--surface2); }
+  .layer-tile .canvas-box { background:repeating-conic-gradient(#1a1a28 0% 25%, #20202e 0% 50%) 50%/8px 8px; line-height:0; }
+  .layer-tile canvas { display:block; width:100%; height:auto; image-rendering:pixelated; }
+  .layer-tile .cap { padding:5px 7px 6px; border-top:1px solid var(--border); font-size:10px; color:var(--dim); display:flex; justify-content:space-between; gap:4px; }
+  .layer-tile .cap b { color:var(--text); font-weight:600; }
+  .layer-tile .cap span { color:var(--accent2); font-size:9px; }
+  .layer-tile.off { opacity:.36; }
+
+  footer { color:var(--dim); font-size:10px; display:flex; gap:8px 18px; flex-wrap:wrap; padding:2px 2px 0; }
+  footer b { color:var(--text); font-weight:600; }
+  footer code { color:var(--accent); font:inherit; word-break:break-all; }
+  .noscript { padding:14px; border:1px solid #7a3b3b; background:#2a1a1e; border-radius:6px; color:#ffd6d6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Pixel Art Lab <span style="color:var(--dim);font-weight:400">/ Caminho B</span></h1>
+      <p>Sprite 64×110 indexado por pixel, montado em camadas (corpo → roupas → cabelo → acessórios) com troca de paleta em runtime. Canvas 2D puro, 8 direções e animação — sem Three.js e sem assets externos.</p>
+      <div class="badges">
+        <span class="badge"><b>64×110</b> lógico (1×)</span>
+        <span class="badge"><b>4×</b> zoom padrão</span>
+        <span class="badge"><b>8</b> direções</span>
+        <span class="badge"><b>0</b> dependências</span>
+        <span class="badge"><b>clean-room</b> arte gerada por código</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-random" title="Sorteia paletas e acessórios">Randomizar</button>
+      <button id="btn-export" class="primary" title="Baixa o frame atual em PNG no zoom selecionado">↓ PNG do frame</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card stage-card" aria-label="Palco principal">
+      <div class="stage-head">
+        <div class="who">Palco · <b id="stage-label">0 · S</b></div>
+        <div class="zoom-group" role="group" aria-label="Zoom">
+          <button class="seg" data-zoom="2" aria-pressed="false">2×</button>
+          <button class="seg" data-zoom="4" aria-pressed="true">4×</button>
+          <button class="seg" data-zoom="6" aria-pressed="false">6×</button>
+        </div>
+      </div>
+      <div class="stage-shell">
+        <div class="stage-wrap" id="stage-wrap">
+          <canvas id="stage" width="256" height="440" aria-label="Avatar pixel art 64 por 110 em zoom 4 vezes"></canvas>
+        </div>
+      </div>
+      <div class="playbar">
+        <div class="action-group" role="group" aria-label="Animação">
+          <button class="seg" data-action="idle" aria-pressed="true">Parado</button>
+          <button class="seg" data-action="walk" aria-pressed="false">Andar</button>
+          <button class="seg" data-action="wave" aria-pressed="false">Acenar</button>
+        </div>
+        <button id="btn-pause" class="ghost" aria-pressed="false" title="Pausa/continua a animação">❚❚</button>
+        <div class="frame-dots" id="frame-dots" title="Frame atual"></div>
+        <span class="sep"></span>
+        <span class="hint"><kbd>←</kbd> <kbd>→</kbd> giram · <kbd>espaço</kbd> pausa</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card" aria-label="Paletas">
+        <div class="card-title"><span>Paletas em runtime</span><span class="r">clique para trocar · LUT por papel</span></div>
+        <div id="palette-rows"></div>
+      </section>
+
+      <section class="card" aria-label="Acessórios e camadas">
+        <div class="card-title"><span>Slot de acessórios</span><span class="r">sobrepõem cabelo / rosto / pescoço</span></div>
+        <div class="toggles" id="acc-toggles"></div>
+        <div class="card-title" style="margin-top:14px"><span>Camadas visíveis</span><span class="r">ordem de composição</span></div>
+        <div class="layer-list" id="layer-list"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" aria-label="Oito direções">
+    <div class="card-title"><span>8 direções · 0 → 7 (horário)</span><span class="r">clique numa direção para levar ao palco · 3 vistas espelhadas (1↔7, 2↔6, 3↔5)</span></div>
+    <div class="dir-grid" id="dir-grid"></div>
+  </section>
+
+  <section class="card" aria-label="Anatomia das camadas">
+    <div class="card-title"><span>Anatomia · um buffer indexado por camada</span><span class="r">prévia isolada na direção e frame atuais · 2×</span></div>
+    <div class="layer-strip" id="layer-strip"></div>
+  </section>
+
+  <footer id="footer"></footer>
+  <noscript><div class="noscript">Este protótipo precisa de JavaScript habilitado.</div></noscript>
+</div>
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// 1. CONSTANTES, PALETAS E TOKENS INDEXADOS
+// ============================================================================
+const W = 64, H = 110, N = W * H, SHADES = 5;
+
+// Papéis de cor. Os 6 primeiros são trocáveis pelo usuário; os demais são fixos.
+const R = { skin:0, hair:1, shirt:2, pants:3, shoes:4, accent:5, ink:6, blush:7, white:8, metal:9, shadow:10 };
+const ROLE_COUNT = 11;
+const TOK = (role, shade) => 1 + role * SHADES + shade;
+
+// Cada paleta tem 5 paradas: 0 sombra profunda → 2 base → 4 brilho.
+const PALETTES = {
+  skin: [
+    { id:'quente',  name:'Quente',   c:['#7a4334','#a85e45','#d68a61','#efb084','#ffd2a8'] },
+    { id:'clara',   name:'Clara',    c:['#a26049','#d1906c','#f2c09d','#ffdcc0','#fff0e0'] },
+    { id:'morena',  name:'Morena',   c:['#4c2a27','#7b4433','#b06849','#d38a62','#eeb088'] },
+    { id:'negra',   name:'Negra',    c:['#2a181b','#48292b','#6d4034','#935b46','#b87c5c'] },
+    { id:'dourada', name:'Dourada',  c:['#6e4f2d','#9a7144','#c7975f','#e5ba80','#f7d9a6'] }
+  ],
+  hair: [
+    { id:'castanho', name:'Castanho', c:['#2a1812','#48281b','#6d3f27','#955a36','#c07c4b'] },
+    { id:'preto',    name:'Preto',    c:['#120e15','#231a24','#3a2b37','#55414d','#775e68'] },
+    { id:'loiro',    name:'Loiro',    c:['#684220','#986728','#c7923a','#e7bb5b','#fbe08d'] },
+    { id:'ruivo',    name:'Ruivo',    c:['#571e17','#892f1d','#ba4a25','#df7239','#f39a5b'] },
+    { id:'rosa',     name:'Rosa',     c:['#472044','#76326f','#a84f9c','#cf7bba','#edaedb'] },
+    { id:'prata',    name:'Prata',    c:['#3a3a4d','#63647c','#9697ae','#c6c8d9','#eef0f8'] }
+  ],
+  shirt: [
+    { id:'terracota', name:'Terracota', c:['#582420','#88372b','#bb5337','#de7650','#f39a70'] },
+    { id:'mostarda',  name:'Mostarda',  c:['#5a3b15','#8d611d','#bf8c2b','#dfb247','#f4d170'] },
+    { id:'musgo',     name:'Musgo',     c:['#213629','#33543d','#4d7854','#6da06e','#99c792'] },
+    { id:'petroleo',  name:'Petróleo',  c:['#16313d','#234f61','#36768b','#559eb1','#89c7d3'] },
+    { id:'creme',     name:'Creme',     c:['#776756','#a28e75','#cbb99c','#e5d7bd','#f7eedb'] },
+    { id:'ameixa',    name:'Ameixa',    c:['#3c1e3c','#5d2d5b','#86447c','#a9629d','#cd8cbe'] }
+  ],
+  pants: [
+    { id:'indigo',  name:'Índigo',  c:['#1d2137','#2a3256','#3c4979','#54679e','#7e90c1'] },
+    { id:'grafite', name:'Grafite', c:['#23232b','#363643','#515162','#717289','#9a9cb3'] },
+    { id:'caqui',   name:'Caqui',   c:['#4a3c2b','#6c583c','#907755','#b49a71','#d4bd94'] },
+    { id:'oliva',   name:'Oliva',   c:['#2d3322','#444d31','#5e6b46','#7d8c62','#a3b284'] },
+    { id:'vinho',   name:'Vinho',   c:['#3d1d29','#5d283a','#82374f','#a65068','#c87a8c'] }
+  ],
+  shoes: [
+    { id:'couro', name:'Couro',  c:['#291a13','#442f22','#644731','#87613e','#ab8157'] },
+    { id:'preto', name:'Preto',  c:['#13131a','#252532','#3c3c4e','#56576d','#7b7c93'] },
+    { id:'areia', name:'Areia',  c:['#5a4530','#806649','#ab8c66','#cdb089','#e9d2b1'] },
+    { id:'branco',name:'Branco', c:['#6d6a70','#989498','#c6c2c3','#e5e1dd','#ffffff'] },
+    { id:'verde', name:'Verde',  c:['#203b31','#325a49','#4d7e67','#6ea086','#99c3ab'] }
+  ],
+  accent: [
+    { id:'mostarda', name:'Mostarda', c:['#674812','#99701d','#cf9f31','#efc559','#ffe392'] },
+    { id:'creme',    name:'Creme',    c:['#796b5b','#a59680','#cfc0a5','#e9dec9','#faf3e5'] },
+    { id:'verde',    name:'Verde',    c:['#254432','#386649','#548c67','#78b384','#a7d7ab'] },
+    { id:'vermelho', name:'Vermelho', c:['#5c1c22','#8c2b30','#bf4343','#e26b5d','#f49984'] },
+    { id:'azul',     name:'Azul',     c:['#1d3852','#2d567a','#427ea6','#66a3c6','#99cddd'] },
+    { id:'rosa',     name:'Rosa',     c:['#582846','#87416e','#b76397','#da8dba','#f2b6d4'] }
+  ]
+};
+
+// Papéis fixos (não entram nos seletores).
+const FIXED = {
+  [R.ink]:   ['#160f15','#2a1c24','#40303a','#5e4a54','#826b74'],
+  [R.blush]: ['#8a3a3d','#b95655','#d9796e','#e9a08e','#f4c3ad'],
+  [R.white]: ['#8d8899','#b7b1c2','#dcd7e4','#f4f1f8','#ffffff'],
+  [R.metal]: ['#594323','#8a682f','#c19340','#e4bd62','#fae49f'],
+  [R.shadow]:['#080810','#0c0c16','#10101c','#151522','#1a1a2a']
+};
+
+// Estado da aplicação.
+const state = {
+  dir: 0, zoom: 4, action: 'idle', frame: 0, playing: true,
+  pal: { skin:0, hair:0, shirt:0, pants:0, shoes:0, accent:0 },
+  acc: { hat:true, glasses:false, scarf:true },
+  layers: { back:true, body:true, shoes:true, clothes:true, hair:true, acc:true }
+};
+
+// LUT final: token (1..55) → RGBA. Sombra recebe alpha; restante é opaco.
+const RGBA = new Uint8ClampedArray((1 + ROLE_COUNT * SHADES) * 4);
+function rebuildLUT() {
+  const hex = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+  for (let role = 0; role < ROLE_COUNT; role++) {
+    const src = role < 6 ? PALETTES[Object.keys(PALETTES)[role]][state.pal[Object.keys(PALETTES)[role]]].c : FIXED[role];
+    for (let sh = 0; sh < SHADES; sh++) {
+      const [r,g,b] = hex(src[sh]);
+      const ti = (TOK(role, sh)) * 4;
+      RGBA[ti] = r; RGBA[ti+1] = g; RGBA[ti+2] = b;
+      RGBA[ti+3] = role === R.shadow ? 70 : 255;
+    }
+  }
+}
+
+// ============================================================================
+// 2. MÁSCARAS E PINTURA INDEXADA
+// ============================================================================
+const newMask = () => new Uint8Array(N);
+const newBuf  = () => new Uint8Array(N);
+const mIdx = (x, y) => y * W + x;
+const inBounds = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+
+function maskRect(x, y, w, h, m = newMask()) {
+  const x1 = x + w, y1 = y + h;
+  for (let yy = Math.max(0, Math.ceil(y)); yy < Math.min(H, Math.ceil(y1)); yy++)
+    for (let xx = Math.max(0, Math.ceil(x)); xx < Math.min(W, Math.ceil(x1)); xx++) m[yy*W+xx] = 1;
+  return m;
+}
+// Retângulo arredondado por SDF (coordenadas em pixels, centro do pixel = +0.5).
+function maskRR(x, y, w, h, r, m = newMask()) {
+  const cx = x + w/2, cy = y + h/2, ix = w/2 - r, iy = h/2 - r;
+  for (let yy = Math.max(0, Math.floor(y)-1); yy <= Math.min(H-1, Math.ceil(y+h)); yy++) {
+    const py = yy + 0.5 - cy;
+    for (let xx = Math.max(0, Math.floor(x)-1); xx <= Math.min(W-1, Math.ceil(x+w)); xx++) {
+      const px = xx + 0.5 - cx;
+      const qx = Math.abs(px) - ix, qy = Math.abs(py) - iy;
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+      const d = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - r;
+      if (d <= 0) m[yy*W+xx] = 1;
+    }
+  }
+  return m;
+}
+function maskEll(cx, cy, rx, ry, m = newMask()) {
+  for (let yy = Math.max(0, Math.floor(cy-ry)); yy <= Math.min(H-1, Math.ceil(cy+ry)); yy++) {
+    const dy = (yy + 0.5 - cy) / ry;
+    for (let xx = Math.max(0, Math.floor(cx-rx)); xx <= Math.min(W-1, Math.ceil(cx+rx)); xx++) {
+      const dx = (xx + 0.5 - cx) / rx;
+      if (dx*dx + dy*dy <= 1) m[yy*W+xx] = 1;
+    }
+  }
+  return m;
+}
+function maskCapsule(x0, y0, x1, y1, r, m = newMask()) {
+  const dx = x1 - x0, dy = y1 - y0, len2 = dx*dx + dy*dy || 1;
+  const minx = Math.max(0, Math.floor(Math.min(x0,x1) - r - 1));
+  const maxx = Math.min(W-1, Math.ceil(Math.max(x0,x1) + r + 1));
+  const miny = Math.max(0, Math.floor(Math.min(y0,y1) - r - 1));
+  const maxy = Math.min(H-1, Math.ceil(Math.max(y0,y1) + r + 1));
+  for (let yy = miny; yy <= maxy; yy++) {
+    const py = yy + 0.5;
+    for (let xx = minx; xx <= maxx; xx++) {
+      const px = xx + 0.5;
+      const t = Math.max(0, Math.min(1, ((px-x0)*dx + (py-y0)*dy) / len2));
+      const qx = px - (x0 + dx*t), qy = py - (y0 + dy*t);
+      if (qx*qx + qy*qy <= r*r) m[yy*W+xx] = 1;
+    }
+  }
+  return m;
+}
+// Polígono por scanline (even-odd), pontos em coordenadas de pixel.
+function maskPoly(points, m = newMask()) {
+  let minY = Infinity, maxY = -Infinity;
+  for (const p of points) { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+  minY = Math.max(0, Math.floor(minY)); maxY = Math.min(H-1, Math.ceil(maxY));
+  for (let yy = minY; yy <= maxY; yy++) {
+    const py = yy + 0.5, xs = [];
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i], b = points[(i+1) % points.length];
+      if ((a[1] <= py && b[1] > py) || (b[1] <= py && a[1] > py))
+        xs.push(a[0] + (py - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+    }
+    xs.sort((p, q) => p - q);
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      for (let xx = Math.max(0, Math.ceil(xs[i] - 0.5)); xx <= Math.min(W-1, Math.floor(xs[i+1] - 0.5)); xx++)
+        m[yy*W+xx] = 1;
+    }
+  }
+  return m;
+}
+function unionM(...ms) {
+  const out = newMask();
+  for (const m of ms) for (let i = 0; i < N; i++) if (m[i]) out[i] = 1;
+  return out;
+}
+function subtractM(a, ...cuts) {
+  const out = new Uint8Array(a);
+  for (const c of cuts) for (let i = 0; i < N; i++) if (c[i]) out[i] = 0;
+  return out;
+}
+function intersectM(a, b) {
+  const out = newMask();
+  for (let i = 0; i < N; i++) if (a[i] && b[i]) out[i] = 1;
+  return out;
+}
+function dilateM(m, r = 1) {
+  let cur = m;
+  for (let k = 0; k < r; k++) {
+    const out = newMask();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y*W+x;
+      if (cur[i] || (x > 0 && cur[i-1]) || (x < W-1 && cur[i+1]) || (y > 0 && cur[i-W]) || (y < H-1 && cur[i+W])) out[i] = 1;
+    }
+    cur = out;
+  }
+  return cur;
+}
+function shiftM(m, dx, dy) {
+  const out = newMask();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const nx = x + dx, ny = y + dy;
+    if (m[y*W+x] && inBounds(nx, ny)) out[ny*W+nx] = 1;
+  }
+  return out;
+}
+function flipBuf(src) {
+  const out = new Uint8Array(N);
+  for (let y = 0; y < H; y++) {
+    const row = y*W, rev = y*W + W - 1;
+    for (let x = 0; x < W; x++) out[rev - x] = src[row + x];
+  }
+  return out;
+}
+
+// Pinta uma máscara com sombreamento automático de 1px: brilho em cima/esquerda,
+// sombra em baixo/direita (luz superior-esquerda). Cantos ganham 2º tom.
+function paint(buf, mask, role, opt = {}) {
+  const base = opt.base ?? 2, hi = opt.hi ?? 3, hi2 = opt.hi2 ?? hi;
+  const lo = opt.lo ?? 1, lo2 = opt.lo2 ?? lo;
+  if (opt.flat) { setFlat(buf, mask, role, base); return; }
+  const inside = (x, y) => inBounds(x, y) && mask[y*W+x] === 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y*W+x;
+    if (!mask[i]) continue;
+    const up = inside(x, y-1), dn = inside(x, y+1), lf = inside(x-1, y), rt = inside(x+1, y);
+    const hiE = !up || !lf, loE = !dn || !rt;
+    let sh = base;
+    if (hiE && !loE) sh = (!up && !lf) ? hi2 : hi;
+    else if (loE && !hiE) sh = (!dn && !rt) ? lo2 : lo;
+    buf[i] = TOK(role, sh);
+  }
+}
+function setFlat(buf, mask, role, shade) {
+  const t = TOK(role, shade);
+  for (let i = 0; i < N; i++) if (mask[i]) buf[i] = t;
+}
+function clearMask(buf, mask) {
+  for (let i = 0; i < N; i++) if (mask[i]) buf[i] = 0;
+}
+function put(buf, x, y, role, shade) {
+  x = Math.round(x); y = Math.round(y);
+  if (inBounds(x, y)) buf[y*W+x] = TOK(role, shade);
+}
+function stroke(buf, mask, pts, role, shade, thick = 1) {
+  const t = TOK(role, shade);
+  for (let s = 0; s + 1 < pts.length; s++) {
+    const [x0, y0] = pts[s], [x1, y1] = pts[s+1];
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1-x0, y1-y0) * 3));
+    for (let i = 0; i <= steps; i++) {
+      const x = Math.round(x0 + (x1-x0)*i/steps), y = Math.round(y0 + (y1-y0)*i/steps);
+      for (let oy = 0; oy < thick; oy++) for (let ox = 0; ox < thick; ox++) {
+        const nx = x + ox, ny = y + oy;
+        if (!inBounds(nx, ny)) continue;
+        const idx = ny*W + nx;
+        if (!mask || mask[idx]) buf[idx] = t;
+      }
+    }
+  }
+}
+// Substitui somente tokens cujo tom atual esteja em `fromShades` (preserva brilhos/contornos).
+function retone(buf, mask, role, shade, fromShades) {
+  const allow = new Set(fromShades.map(s => TOK(role, s)));
+  const t = TOK(role, shade);
+  for (let i = 0; i < N; i++) if (mask[i] && allow.has(buf[i])) buf[i] = t;
+}
+
+// ============================================================================
+// 3. RIG DE POSES (idle / walk / wave) E VISTAS
+// ============================================================================
+const VIEW_BY_DIR = ['front','front34','side','back34','back','back34','side','front34'];
+const FLIP_BY_DIR = [false,false,false,false,false,true,true,true];
+const DIR_LABELS = ['S','SW','W','NW','N','NE','E','SE'];
+const DIR_LONG = ['Sul (frente)','Sudoeste','Oeste (perfil)','Noroeste','Norte (costas)','Nordeste','Leste (perfil)','Sudeste'];
+const ACTION_FRAMES = { idle: 8, walk: 4, wave: 4 };
+const ACTION_MS = { idle: 150, walk: 130, wave: 135 };
+
+const SHOULDERS = {
+  front:   { L:[19.5,57], R:[44.5,57] },
+  front34: { L:[18.5,57], R:[44.0,57] },
+  side:    { L:[30.5,58] },
+  back34:  { L:[18.5,57], R:[44.0,57] },
+  back:    { L:[19.5,57], R:[44.5,57] }
+};
+const REST_HANDS = {
+  front:   { L:[17,83], R:[47,83] },
+  front34: { L:[15,83], R:[45.5,83] },
+  side:    { L:[27,83] },
+  back34:  { L:[15,83], R:[45.5,83] },
+  back:    { L:[17,83], R:[47,83] }
+};
+
+function makePose(view, action, f) {
+  const arms = {};
+  for (const k of Object.keys(SHOULDERS[view])) {
+    arms[k] = { sh: SHOULDERS[view][k].slice(), hand: REST_HANDS[view][k].slice() };
+  }
+  const feetL = { dx:0, dy:0 }, feetR = { dx:0, dy:0 };
+  let bob = 0, blink = false, waveArm = null;
+  const sideLike = view === 'side' || view === 'front34' || view === 'back34';
+
+  if (action === 'idle') {
+    bob = [0,0,0,-1,-1,-1,0,0][f] || 0;
+    blink = (f === 6 || f === 7);
+  } else if (action === 'walk') {
+    if (sideLike) {
+      const st = [
+        { L:[-3,0], R:[3,-1] }, { L:[0,-2], R:[1,0] },
+        { L:[3,-1], R:[-3,0] }, { L:[0,0], R:[1,-2] }
+      ][f];
+      feetL.dx = st.L[0]; feetL.dy = st.L[1]; feetR.dx = st.R[0]; feetR.dy = st.R[1];
+      bob = (f === 1 || f === 3) ? -1 : 0;
+      if (view === 'side') {
+        arms.L.hand[0] += [-4,0,4,0][f]; arms.L.hand[1] += [-1,0,1,0][f];
+      } else {
+        arms.L.hand[0] += [-2,0,2,0][f]; arms.L.hand[1] += [-1,0,0,0][f];
+        arms.R.hand[0] += [1,0,-1,0][f];
+      }
+    } else {
+      if (f === 0) { feetL.dx = -1; feetL.dy = -2; feetR.dx = 1; feetR.dy = 0; arms.R.hand[1] -= 2; }
+      else if (f === 2) { feetL.dx = -1; feetL.dy = 0; feetR.dx = 1; feetR.dy = -2; arms.L.hand[1] -= 2; }
+      bob = (f === 1 || f === 3) ? -1 : 0;
+    }
+  } else if (action === 'wave') {
+    const wdx = [0,-2,0,2][f], wdy = [0,-1,0,0][f];
+    const targets = {
+      front:   ['R',[51.5+wdx, 39.5+wdy]],
+      front34: ['L',[10.0+wdx, 40.0+wdy]],
+      side:    ['L',[18.5+wdx, 40.0+wdy]],
+      back34:  ['R',[51.5+wdx, 40.0+wdy]],
+      back:    ['R',[51.5+wdx, 39.5+wdy]]
+    };
+    const [k, target] = targets[view];
+    arms[k].hand = target; waveArm = k;
+    bob = (f === 1 || f === 3) ? -1 : 0;
+  }
+  return { bob, blink, arms, feetL, feetR, waveArm, action, f, view };
+}
+
+// ============================================================================
+// 4. CORPO (pele + rosto) — buffer "body"
+// ============================================================================
+const CFG = {
+  front:   { torso:[22,52,20,23,5], neck:[28,48,8,8,2], hip:[22,72,20,9,3], ears:'both',  head:'front' },
+  front34: { torso:[22,52,20,23,5], neck:[28,48,8,8,2], hip:[22,72,19,9,3], ears:'right', head:'front34' },
+  side:    { torso:[25,52,16,23,5], neck:[29,48,7,8,2], hip:[24,72,17,9,3], ears:'side',  head:'side' },
+  back34:  { torso:[22,52,20,23,5], neck:[28,48,8,8,2], hip:[22,72,19,9,3], ears:'left',  head:'back34' },
+  back:    { torso:[22,52,20,23,5], neck:[28,48,8,8,2], hip:[22,72,20,9,3], ears:'both',  head:'back' }
+};
+
+function headMask(view) {
+  if (view === 'side') return unionM(maskRR(20, 24, 24, 27, 8), maskEll(19.2, 43.6, 2.6, 2.5));
+  if (view === 'front34' || view === 'back34') return maskRR(19, 24, 25, 27, 8);
+  return maskRR(19, 24, 26, 27, 8);
+}
+
+function drawEye(buf, ex, ey, w, blink) {
+  if (blink) {
+    for (let i = -1; i <= w; i++) put(buf, ex + i, ey + 2, R.ink, (i === -1 || i === w) ? 1 : 0);
+    return;
+  }
+  for (let y = 0; y < 4; y++) for (let x = 0; x < w; x++) put(buf, ex + x, ey + y, R.ink, 0);
+  put(buf, ex, ey, R.white, 4);          // brilho no canto superior-esquerdo
+  put(buf, ex + 1, ey + 1, R.ink, 2);    // reflexo secundário discreto
+}
+
+function drawFace(buf, view, blink) {
+  if (view === 'front') {
+    drawEye(buf, 25, 38, 3, blink); drawEye(buf, 36, 38, 3, blink);
+    for (const [x,y] of [[24,35],[25,34],[26,34],[27,34],[28,35],[35,35],[36,34],[37,34],[38,34],[39,35]]) put(buf, x, y, R.hair, 0);
+    put(buf, 31, 44, R.skin, 1); put(buf, 32, 44, R.skin, 1);
+    for (const [x,y] of [[29,46],[34,46],[30,47],[31,47],[32,47],[33,47]]) put(buf, x, y, R.ink, 1);
+    for (const [x,y] of [[23,44],[24,44],[39,44],[40,44]]) put(buf, x, y, R.blush, 1);
+    for (const [x,y] of [[26,44],[28,43],[37,44],[35,43]]) put(buf, x, y, R.blush, 1);
+  } else if (view === 'front34') {
+    drawEye(buf, 23, 38, 3, blink); drawEye(buf, 34, 38, 3, blink);
+    for (const [x,y] of [[22,35],[23,34],[24,34],[25,34],[26,35],[33,35],[34,34],[35,34],[36,34],[37,35]]) put(buf, x, y, R.hair, 0);
+    put(buf, 29, 44, R.skin, 1); put(buf, 30, 44, R.skin, 1); put(buf, 30, 43, R.skin, 1);
+    for (const [x,y] of [[27,46],[32,46],[28,47],[29,47],[30,47],[31,47]]) put(buf, x, y, R.ink, 1);
+    for (const [x,y] of [[21,44],[22,44],[37,44],[38,44]]) put(buf, x, y, R.blush, 1);
+    for (const [x,y] of [[24,44],[26,43],[35,44],[33,43]]) put(buf, x, y, R.blush, 1);
+  } else if (view === 'side') {
+    drawEye(buf, 23, 38, 2, blink);
+    for (const [x,y] of [[22,35],[23,34],[24,34],[25,35],[26,35]]) put(buf, x, y, R.hair, 0);
+    put(buf, 20, 44, R.skin, 1); put(buf, 20, 45, R.skin, 0);   // nostril/inner nose
+    for (const [x,y] of [[23,46],[22,47],[21,47]]) put(buf, x, y, R.ink, 1);
+    for (const [x,y] of [[23,44],[24,44]]) put(buf, x, y, R.blush, 1);
+    for (const [x,y] of [[24,43],[26,43]]) put(buf, x, y, R.blush, 1);
+  }
+}
+
+function paintEar(buf, cx, cy, rx, ry) {
+  const em = maskEll(cx, cy, rx, ry);
+  paint(buf, em, R.skin, { base:2, hi:3, hi2:4, lo:1, lo2:1 });
+  put(buf, cx, cy + 0.4, R.skin, 1);
+}
+
+function drawBody(buf, view, pose) {
+  const cfg = CFG[view];
+  const sideLike = view === 'side' || view === 'front34' || view === 'back34';
+  const fL = pose.feetL, fR = pose.feetR;
+
+  // pernas nuas (ficam sob as calças; úteis quando "Roupas" está oculto)
+  const [hx, hy, hw, hh] = cfg.hip;
+  if (sideLike) {
+    const farLeg = maskCapsule(34.0, 78, 34.0 + fR.dx, 91 + fR.dy, 3.0);
+    paint(buf, farLeg, R.skin, { base:1, hi:2, hi2:2, lo:0, lo2:0 });
+    const nearLeg = maskCapsule(31.0, 78, 31.0 + fL.dx, 91 + fL.dy, 3.15);
+    paint(buf, nearLeg, R.skin, { base:2, hi:3, hi2:3, lo:1, lo2:1 });
+    paint(buf, maskRR(25.5 + fR.dx, 90.5 + fR.dy, 11, 6, 3), R.skin, { base:1, hi:2, lo:0, lo2:0 });
+    paint(buf, maskRR(23.0 + fL.dx, 90.5 + fL.dy, 11, 6, 3), R.skin, { base:2, hi:3, lo:1, lo2:1 });
+  } else {
+    const legL = maskRR(24.5 + fL.dx, 78 + fL.dy, 6.5, 15, 3);
+    const legR = maskRR(33.0 + fR.dx, 78 + fR.dy, 6.5, 15, 3);
+    paint(buf, unionM(legL, legR), R.skin, { base:2, hi:3, hi2:3, lo:1, lo2:1 });
+    paint(buf, maskRR(22.5 + fL.dx, 90.5 + fL.dy, 10, 6, 3), R.skin, { base:2, hi:3, lo:1, lo2:1 });
+    paint(buf, maskRR(31.5 + fR.dx, 90.5 + fR.dy, 10, 6, 3), R.skin, { base:2, hi:3, lo:1, lo2:1 });
+  }
+
+  // torso + braços nus (manga cobre depois)
+  const torso = maskRR(...cfg.torso);
+  const armMasks = [];
+  for (const k of Object.keys(pose.arms)) {
+    const a = pose.arms[k];
+    armMasks.push(maskCapsule(a.sh[0], a.sh[1], a.hand[0], a.hand[1], 2.9));
+  }
+  paint(buf, unionM(torso, ...armMasks), R.skin, { base:2, hi:3, hi2:4, lo:1, lo2:1 });
+
+  // mãos (desenhadas depois do torso; a manga por cima cobre só o punho)
+  for (const k of Object.keys(pose.arms)) {
+    const a = pose.arms[k];
+    const hm = maskEll(a.hand[0], a.hand[1], 3.3, 3.4);
+    paint(buf, hm, R.skin, { base:2, hi:3, hi2:4, lo:1, lo2:1 });
+  }
+
+  // pescoço
+  paint(buf, maskRR(...cfg.neck), R.skin, { base:1, hi:2, hi2:2, lo:0, lo2:0 });
+
+  // orelhas antes da cabeça (a cabeça cobre a base)
+  if (cfg.ears === 'both' || cfg.ears === 'left') paintEar(buf, 18.0, 40.6, 3.0, 4.3);
+  if (cfg.ears === 'both' || cfg.ears === 'right') paintEar(buf, 45.8, 40.6, 3.0, 4.3);
+  if (cfg.ears === 'side') paintEar(buf, 36.5, 40.6, 2.8, 3.9);
+
+  // cabeça
+  const head = headMask(view);
+  paint(buf, head, R.skin, { base:2, hi:3, hi2:4, lo:1, lo2:1 });
+  // leve sombra de mandíbula no lado direito/baixo
+  for (let y = 48; y <= 50; y++) for (let x = 33; x < W; x++) {
+    const i = y*W + x;
+    if (head[i] && buf[i] === TOK(R.skin, 2)) buf[i] = TOK(R.skin, 1);
+  }
+  if (view === 'side') {
+    for (let y = 48; y <= 50; y++) for (let x = 31; x < W; x++) {
+      const i = y*W + x;
+      if (head[i] && buf[i] === TOK(R.skin, 2)) buf[i] = TOK(R.skin, 1);
+    }
+    // sombra sob a franja? fica para a camada de cabelo; nariz mantém brilho
+    for (const [x,y] of [[19,42],[19,43]]) if (head[y*W+x]) buf[y*W+x] = TOK(R.skin, 3);
+  }
+  drawFace(buf, view, pose.blink);
+}
+
+// ============================================================================
+// 5. SAPATOS — buffer "shoes" (fica sobre o corpo, sob as calças)
+// ============================================================================
+function finishShoe(buf, mask, x0, y0, w, h) {
+  // solado escuro nas 2 fileiras de baixo
+  for (let y = y0 + h - 2; y < y0 + h; y++) for (let x = x0 - 1; x <= x0 + w + 1; x++) {
+    if (!inBounds(x, y)) continue;
+    const i = y*W + x;
+    if (mask[i]) buf[i] = TOK(R.shoes, 0);
+  }
+  // cordões claros
+  const lx = Math.round(x0 + w * 0.6);
+  put(buf, lx, y0 + 2, R.shoes, 4); put(buf, lx + 1, y0 + 2, R.shoes, 3);
+  put(buf, lx + 1, y0 + 3, R.shoes, 4); put(buf, lx + 2, y0 + 3, R.shoes, 3);
+}
+
+function drawShoes(buf, view, pose) {
+  const sideLike = view === 'side' || view === 'front34' || view === 'back34';
+  const shoeOpt = { base:2, hi:3, hi2:4, lo:1, lo2:0 };
+  const items = [];
+  if (sideLike) {
+    // pé de trás primeiro (mais escuro), depois o da frente
+    items.push({ x: 34.0 + pose.feetR.dx - 7.5, y: 90 + pose.feetR.dy, back:true });
+    items.push({ x: 31.0 + pose.feetL.dx - 7.5, y: 90 + pose.feetL.dy, back:false });
+  } else {
+    items.push({ x: 20 + pose.feetL.dx, y: 90 + pose.feetL.dy, back:false });
+    items.push({ x: 32 + pose.feetR.dx, y: 90 + pose.feetR.dy, back:false });
+  }
+  for (const it of items) {
+    const m = maskRR(it.x, it.y, 12, 8, 4);
+    paint(buf, m, R.shoes, it.back ? { base:1, hi:2, hi2:2, lo:0, lo2:0 } : shoeOpt);
+    finishShoe(buf, m, it.x, it.y, 12, 8);
+  }
+}
+
+// ============================================================================
+// 6. ROUPAS — buffer "clothes" (calças + suéter; desenhado sob cabelo/acessórios)
+// ============================================================================
+const SHIRT_CFG = {
+  front:   { torso:[21,52,22,24,5], open:[32.0, 52.2, 5.6, 3.7] },
+  front34: { torso:[21,52,21,24,5], open:[30.4, 52.2, 5.3, 3.7] },
+  side:    { torso:[24,52,17,24,5], open:[31.2, 52.2, 4.9, 3.6] },
+  back34:  { torso:[21,52,21,24,5], open:null },
+  back:    { torso:[21,52,22,24,5], open:null }
+};
+
+function drawClothes(buf, view, pose) {
+  const cfg = CFG[view];
+  const sideLike = view === 'side' || view === 'front34' || view === 'back34';
+  const [hx, hy, hw, hh, hr] = cfg.hip;
+  const fL = pose.feetL, fR = pose.feetR;
+
+  // ---- calças ----
+  const hip = maskRR(hx, hy, hw, hh, hr);
+  paint(buf, hip, R.pants, { base:2, hi:3, hi2:3, lo:1, lo2:0 });
+  let pantsMask = hip;
+  if (sideLike) {
+    const far = maskCapsule(34.0, 78, 34.0 + fR.dx, 91 + fR.dy, 4.0);
+    paint(buf, far, R.pants, { base:1, hi:2, hi2:2, lo:0, lo2:0 });
+    const near = maskCapsule(31.0, 78, 31.0 + fL.dx, 91 + fL.dy, 4.25);
+    paint(buf, near, R.pants, { base:2, hi:3, hi2:3, lo:1, lo2:0 });
+    pantsMask = unionM(hip, far, near);
+  } else {
+    const legL = maskRR(23 + fL.dx, 78 + fL.dy, 8, 16, 3);
+    const legR = maskRR(33 + fR.dx, 78 + fR.dy, 8, 16, 3);
+    paint(buf, legL, R.pants, { base:2, hi:3, hi2:3, lo:1, lo2:0 });
+    paint(buf, legR, R.pants, { base:2, hi:3, hi2:3, lo:1, lo2:0 });
+    pantsMask = unionM(hip, legL, legR);
+  }
+  // detalhes de alfaiataria: cintura, bolsos e gancho (traços recortados pela máscara)
+  // Cintura: linha mais escura em y=74.
+  stroke(buf, pantsMask, [[hx+2, 74], [hx+hw-3, 74]], R.pants, 0, 1);
+  if (!sideLike) {
+    stroke(buf, pantsMask, [[hx+1, 77], [hx+4, 79], [hx+7, 78]], R.pants, 0, 1);
+    stroke(buf, pantsMask, [[hx+hw-2, 77], [hx+hw-5, 79], [hx+hw-8, 78]], R.pants, 0, 1);
+    stroke(buf, pantsMask, [[32, 79], [32, 80]], R.pants, 0, 1);
+    if (view === 'back') {
+      // bolsos traseiros
+      stroke(buf, pantsMask, [[25, 76], [25, 79], [29, 79], [29, 76]], R.pants, 0, 1);
+      stroke(buf, pantsMask, [[35, 76], [35, 79], [39, 79], [39, 76]], R.pants, 0, 1);
+    }
+  } else {
+    stroke(buf, pantsMask, [[hx+2, 76], [hx+5, 78], [hx+6, 79]], R.pants, 0, 1);
+  }
+
+  // ---- suéter ----
+  const sc = SHIRT_CFG[view];
+  const torso = maskRR(...sc.torso);
+  let shirtMask = torso;
+  const armKeys = Object.keys(pose.arms);
+  for (const k of armKeys) {
+    const a = pose.arms[k];
+    const ex = a.sh[0] + (a.hand[0] - a.sh[0]) * 0.72;
+    const ey = a.sh[1] + (a.hand[1] - a.sh[1]) * 0.72;
+    shirtMask = unionM(shirtMask, maskCapsule(a.sh[0], a.sh[1], ex, ey, 4.2));
+  }
+  paint(buf, shirtMask, R.shirt, { base:2, hi:3, hi2:4, lo:1, lo2:0 });
+
+  // faixa horizontal mais clara (padrão de tricô) — preserva contorno 0 e brilho 4
+  const stripe = intersectM(shirtMask, maskRect(0, 61, W, 3));
+  retone(buf, stripe, R.shirt, 3, [1, 2]);
+
+  // gola: recorta o decote e desenha um debrum
+  if (sc.open) {
+    const [ox, oy, orx, ory] = sc.open;
+    const open = intersectM(intersectM(maskEll(ox, oy, orx, ory), torso), shirtMask);
+    clearMask(buf, open);
+    const ring = subtractM(intersectM(dilateM(open, 1), shirtMask), open);
+    setFlat(buf, ring, R.shirt, 3);
+    // debrum: parte superior do anel mais clara
+    const ringHi = intersectM(ring, maskRect(0, 0, W, Math.round(oy)));
+    setFlat(buf, ringHi, R.shirt, 4);
+  }
+
+  // bainha canelada do suéter (fileira dupla mais escura, sem apagar brilho 0/4)
+  const hem = intersectM(torso, maskRect(0, 72, W, 3));
+  retone(buf, hem, R.shirt, 1, [2, 3]);
+
+  // punhos: faixa mais escura na ponta da manga
+  for (const k of armKeys) {
+    const a = pose.arms[k];
+    const p0 = [a.sh[0] + (a.hand[0]-a.sh[0])*0.655, a.sh[1] + (a.hand[1]-a.sh[1])*0.655];
+    const p1 = [a.sh[0] + (a.hand[0]-a.sh[0])*0.735, a.sh[1] + (a.hand[1]-a.sh[1])*0.735];
+    const cuff = maskCapsule(p0[0], p0[1], p1[0], p1[1], 4.35);
+    paint(buf, cuff, R.shirt, { base:1, hi:3, hi2:4, lo:0, lo2:0 });
+  }
+}
+
+/*__APP3__*/
+
+})();
+
+</script>
+</body>
+</html>
