@@ -26,13 +26,7 @@ Separar **forma** de **arte**:
    proceduralmente sobre as formas reais, com **override manual por prédio** onde quer caprichar.
 3. **Marcos/landmarks:** fotogrametria das suas próprias fotos ou IA (Meshy/Rodin), editado no Blender.
 
-## Pipeline do "exemplo avançado" (rua real com asset real)
-1. Baixar GLB do **Kenney City Kit** (Suburban/Commercial/Roads) — CC0.
-   - Download via POST a `https://kenney.nl/download-link` com o `data-download-id` da página do asset,
-     ou mirror (OpenGameArt/itch).
-2. Puxar footprint de rua do Rio via Overpass (bbox Copacabana):
-   `[out:json][timeout:35];way["building"](-22.9712,-43.1895,-22.9688,-43.1865);out geom;`
-   - Mirrors se o público der 502: overpass.kumi.systems, overpass.openstreetmap.ru.
-3. Projetar lat/lon→metros, posicionar/escalar modelo Kenney por prédio, altura por `building:levels`×3m.
-4. Luz quente + sombras suaves + estilização tiny-realista + pessoas + colocação de móvel.
-5. Colyseus pluga presença multiplayer.
+## Pipeline de arte (forja de sprites)
+Ver [docs/RENDERING.md](RENDERING.md) para a decisão de pipeline confirmada: modelos 3D próprios
+assados em sprite sheets 2D com dye masks, compostos em runtime via PixiJS. Pipeline validado por
+fonte independente (Dead Cells / Motion Twin) e por observação de campo (Habblet).
