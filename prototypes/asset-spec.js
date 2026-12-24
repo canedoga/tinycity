@@ -9,6 +9,20 @@ export const STYLE = {
   light: { key: 'sol quente camera-esquerda/frente/topo', fill: 'céu frio', outline: 'nenhum' },
   texture: { systemPpm: 64, heroPpm: 80, shadowShades: '3–5 stops por material' },
   rule: 'mesma câmera, mesma luz, mesma escala, mesma paleta; nada de luz direcional pintada na textura',
+  proportions: {
+    roadLaneWidth: 3.5,
+    sidewalkWidth: 2.5,
+    curbHeight: 0.15,
+    crosswalkWidth: 3.0,
+    groundFloorHeight: 4.3,
+    residentialFloorHeight: 2.56,
+    storefrontDoorHeight: 2.8,
+    storefrontDoorWidth: 1.5,
+    awningDepth: 1.2,
+    parkingSpaceWidth: 2.5,
+    parkingSpaceLength: 5.0,
+    note: 'Medidas derivadas do Mercado Ondina (kit-core.js BUILDING) e padrões urbanísticos brasileiros'
+  },
 };
 
 // Paletas fechadas (índices são parte do contrato v1 — só acrescentar no fim).
