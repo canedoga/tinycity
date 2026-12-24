@@ -135,11 +135,18 @@ jogador investe tempo e dinheiro in-game. Ninguém se sente excluído no tier gr
 
 ### Mesh pipeline (implicação técnica)
 
-Cada body type = mesh base separado (ou morph targets no mesmo GLB).
+Base travada: **Blender Studio CC0 Human Base Meshes** (`GEO-body_male_stylized`) + cel-shader
+de 8 tons, assado em sprite — identidade visual do personagem em
+[`docs/AESTHETIC.md`](AESTHETIC.md) §0, pipeline de referência em
+[`prototypes/forge-character-v9.py`](../prototypes/forge-character-v9.py).
+
+Cada body type = mesh base separado (ou morph targets no mesmo GLB) sobre essa base.
 Cada face preset = mesh de rosto separado (snap no bone da cabeça).
-Features pagas = peças modulares (nariz, queixo, olhos).
+Features pagas = peças modulares (nariz, queixo, olhos); roupa/acessório = camadas PNG
+independentes (dress-up doll).
 A forja bake resolve o custo: renderiza uma vez, serve pra sempre — 6 body types ×
-12 faces × N roupas é custo de bake time, não runtime.
+12 faces × N roupas é custo de bake time, não runtime. O sprite assado entra no mundo 3D
+como billboard (modelo HD-2D).
 
 ## Em aberto (decidir)
 - **Rio-específico vs. costeiro-genérico** — a estética (Habbo open-world + cidade/praia/natureza)

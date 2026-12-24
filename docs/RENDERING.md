@@ -189,31 +189,35 @@ cultural continuam a direção travada (`docs/DIRECTION.md`, `docs/AESTHETIC.md`
   duplicado em `one-building.js` e `forge-person.js`; `STYLE.light` em `asset-spec.js` agora
   guarda cor/intensidade/tonemapping como dado real, não prosa (lacuna identificada na auditoria
   anterior, agora corrigida).
-- **`forge-person.html`/`forge-person.js`** continuam existindo e assando atlas 2D — não foram
-  descartados pela decisão Three.js. O city-block usa a geometria 3D viva de `makePerson`
-  diretamente (não um atlas assado) porque já compartilhava o rig de luz corretamente sem
-  código de composição novo — escolha pragmática para esta milestone, não veredito definitivo
-  sobre representação de personagem (ver §6.2).
+- **`forge-person.html`/`forge-person.js`** (bake do `makePerson` low-poly) continuam no repo
+  como ferramenta de autoria, mas **não produzem o personagem jogável** — o `makePerson` é o
+  pedestre de fundo do diorama, não o avatar. O personagem jogável tem pipeline própria
+  (`forge-character-v9.py`, ver §6.2).
+- **O personagem que o city-block usava (`makePerson` 3D vivo) está descartado** como avatar
+  jogável — era o boneco errado no cenário certo.
 
-### 6.2 Representação de personagem — ainda em aberto (dentro do Three.js)
+### 6.2 Representação de personagem — DECIDIDA (dono do produto, 2026-12-24)
 
-A escolha de runtime não decide isto: Three.js aceita tanto geometria 3D viva quanto sprite
-assado como billboard. O que a implementação atual (`city-block.js`) usa e o que seria a
-alternativa:
+O personagem jogável é **sprite assado a partir de render 3D cel-shaded** (base-mesh Blender
+Studio CC0 + cel-shader de 8 tons, traço SLYNYRD), composto como **billboard dentro da cena 3D**
+(modelo HD-2D). Identidade visual travada em [`docs/AESTHETIC.md`](AESTHETIC.md) §0; pipeline de
+referência em [`prototypes/forge-character-v9.py`](../prototypes/forge-character-v9.py).
 
-| Critério | 3D vivo (`makePerson`, usado hoje) | Sprite assado como billboard (não testado) |
-|---|---|---|
-| Luz/sombra | Automática — é geometria real na cena, recebe luz/sombra do motor sem trabalho extra | Precisa do mesmo cuidado do bake: assado com o rig de `kit-lighting.js`, reage bem a luz estática, não a luzes dinâmicas sem rebake |
-| Profundidade/oclusão | Correta de graça (depth buffer) — confirmado nesta sessão com a árvore | Também correta de graça se for `THREE.Sprite`/plano no mesmo depth buffer — não testado ainda, mas tecnicamente deveria funcionar igual |
-| Camadas (roupa/acessório) | Natural — materiais/meshes separados por região, já é como `makePerson` funciona | Exige cuidado: camadas 2D coplanares podem sofrer z-fighting, pede offset de profundidade por camada |
-| Produção de asset | Zero bake — usa a geometria paramétrica direto; qualquer mudança de look é instantânea | Precisa rebakar o atlas a cada mudança de look/paleta/pose; mais passos de pipeline |
-| Performance com muitas instâncias | **Não medido.** Geometria completa por avatar (ossos, materiais, draw calls) tende a custar mais por instância que um sprite; sem teste de carga nesta sessão | Sprite billboard é mais barato por instância (uma textura, um quad) — é a premissa original do pipeline Habbo/Dead Cells, mas não comparado lado a lado com 3D vivo neste repositório |
-| Esforço de implementação até agora | Baixo — zero código de composição novo, só reaproveitar `makePerson` | Ainda não escrito — precisaria de `THREE.Sprite` ou plano com shader de billboard |
+Isto **fecha** a dúvida "3D vivo vs. sprite billboard" que esta seção carregava: é **sprite
+assado**, não geometria 3D viva. Razões:
+- É o modelo HD-2D já documentado (§8.1 de AESTHETIC.md) e o pipeline bake-3D→sprite já validado
+  por fonte (Dead Cells, §5 acima).
+- A arte de personagem (anatomia, cel-shade, cara) é controlada no Blender uma vez e assada —
+  não refém da geometria toy-low-poly do kit do diorama.
+- Sprite billboard é barato por instância (uma textura, um quad), o que importa para salas com
+  muitos avatares; oclusão correta vem de graça do depth buffer se o billboard estiver no mesmo
+  Z-buffer da cena (mesmo mecanismo que o city-block provou com a árvore).
 
-**Decisão prática para esta milestone:** seguir com 3D vivo (já funciona, já está no repo).
-**Em aberto de verdade:** se/quando o número de avatares simultâneos numa sala virar
-preocupação de performance, testar sprite billboard lado a lado com números reais de FPS —
-não antes disso, pra não otimizar prematuramente algo que pode nunca ser gargalo.
+**Próximo passo técnico (não feito ainda):** portar `forge-character-v9.py` para o repo de
+forma reproduzível (hoje depende do bundle Blender Studio de ~49 MB, não commitado), assar um
+atlas de 8 direções + camadas de dress-up, e compor **um** sprite desses dentro da cena
+city-block como billboard — substituindo o `makePerson` low-poly. Medir FPS/memória aí, com o
+avatar real, não antes.
 
 ### 6.3 Histórico (preservado por evidência, não mais o plano ativo)
 

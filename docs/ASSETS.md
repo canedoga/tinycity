@@ -217,9 +217,14 @@ verde.
 
 1. **Ainda é um laboratório de browser, não um pipeline de produção.** Falta o
    passo offline que assa GLB/atlas e publica no R2; o manifesto já está no lugar.
-2. **Os personagens são 3D articulados estáticos**, não sprites nem rig com clipes.
-   O próximo passo de pessoas é congelar o rig + 6–8 clipes (stand/walk/sit/talk/
-   phone/use) e decidir se o loop é 6–10 fps em degraus ou interpolação suave.
+2. **Escopo: este doc é dos assets de SISTEMA reproduzíveis** (pedestres de fundo, carros,
+   cães, pombos via look string). O **personagem jogável** (avatar) é outra pipeline, travada
+   em [`docs/AESTHETIC.md`](AESTHETIC.md) §0: base-mesh Blender Studio CC0 + cel-shader de 8
+   tons (traço SLYNYRD), assado em sprite 148×240 de 8 direções, com dress-up por camadas. Não
+   confundir o `makePerson` low-poly (pedestre de fundo, aqui) com o avatar jogável (lá).
+   Os pedestres de sistema são 3D articulados estáticos, não sprites nem rig com clipes; o
+   próximo passo deles é congelar o rig + 6–8 clipes (stand/walk/sit/talk/phone/use) e decidir
+   se o loop é 6–10 fps em degraus ou interpolação suave.
 3. **Look strings cobrem aparência, não animação/LOD/colisão.** O registro de
    catálogo final precisa de `flags`, `footprint`, `height`, `directions`
    (herdado do Habbo/Sims) e variantes de material.

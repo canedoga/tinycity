@@ -5,6 +5,53 @@ Protótipo: [`prototypes/one-building.html`](../prototypes/one-building.html)
 
 ![Habbo 30°](img/one-building-habbo.png)
 
+> Este documento cobre **duas identidades visuais**: o **mundo** (prédios/rua/terreno —
+> §1 em diante, "tiny-realista HD") e o **personagem** (§0, travado abaixo). São dois trilhos
+> do mesmo contrato de câmera/luz/escala.
+
+---
+
+## 0. Identidade visual do PERSONAGEM (TRAVADO — 2026-12-24)
+
+![referência do personagem](img/character-ref-v9.png)
+
+![8 direções + face close-up](img/character-v9-directions.png)
+
+O personagem é **render 3D cel-shaded assado em sprite**, no traço **SLYNYRD** (proporção
+humana real, não chibi) com luz estilo **Sea of Stars**. Identidade aprovada pelo dono do
+produto (referência `v9`, acima). Pipeline de referência preservada em
+[`prototypes/forge-character-v9.py`](../prototypes/forge-character-v9.py).
+
+**O que É:**
+- **Proporção humana real** (~7 cabeças), anatomia definida — peitoral, cintura, quadril,
+  panturrilha. Base: **Blender Studio CC0 Human Base Meshes** (`GEO-body_male_stylized`,
+  ~12,5k verts, licença **CC0**). NÃO é chibi, NÃO é o boneco toy-low-poly.
+- **Cel-shader de 8 tons** por material: produto escalar de 2 luzes (sol quente camera-esquerda
+  + preenchimento frio) numa rampa de cor **constante** de 8 degraus. Dá definição muscular
+  legível tanto de perto quanto de longe — é o que o jogador enxerga no Habbo.
+- **Render:** Blender headless, Cycles, câmera **ortográfica** (`ortho_scale = altura × 1,12`),
+  `samples = 1` sem antialiasing (borda nítida). **8 direções**, frame **148 × 240 px**.
+- **Cabelo** = geometria offset dos vértices do crânio (segue a forma real, não esfera genérica).
+  **Face** (olhos, sobrancelha, nariz, boca) e **óculos** compostos por cima.
+- **Dress-up por camadas:** cada peça de roupa/acessório é um PNG de layer independente
+  (vestir/despir peça a peça), recolorível por paleta/dye — modelo dress-up doll.
+
+**O que NÃO é (becos já reprovados — não voltar):**
+- ❌ Sprite pixel desenhado tipo "Jensen" (`sprite-viewer.html`) — **estética errada**, reprovado.
+- ❌ Pixel-art codado à mão com primitivas (`pixelart-test.html`, "Caminho B") — reprovado ("merda").
+- ❌ `makePerson` low-poly do diorama — é pedestre de fundo, não o personagem jogável.
+
+**Como entra no mundo:** sprite assado composto como **billboard dentro da cena 3D** (modelo
+HD-2D, ver §8.1) — personagem 2D, mundo/prédios 3D. Três níveis de zoom: rua (sprite pequeno),
+interior (2–3× zoom), close-up/retrato (conversa, espelho, clínica, cirurgia plástica).
+
+**Pendências da pipeline (não bloqueiam a identidade travada):**
+- Pose é A-pose (braços ~30°); braços ao lado do corpo exigem armature.
+- `forge-character-v9.py` depende do bundle Blender Studio (~49 MB, **não commitado** — baixar
+  e apontar `BUNDLE`). É a pipeline de **referência**, ainda não ligada ao CI.
+- Base ainda nua: camadas de roupa + 6 body types + tiers de face = próximos passos
+  (ver `docs/DIRECTION.md` "Customização de personagem").
+
 ---
 
 ## 1. O que aprendemos com o MiniWorld

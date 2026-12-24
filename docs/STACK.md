@@ -27,10 +27,13 @@ Separar **forma** de **arte**:
 3. **Marcos/landmarks:** fotogrametria das suas próprias fotos ou IA (Meshy/Rodin), editado no Blender.
 
 ## Pipeline de arte (forja de sprites)
-Ver [docs/RENDERING.md](RENDERING.md) §6 para a decisão de runtime (Three.js, não PixiJS,
-decidida pelo dono do produto em 2026-12-24) e a representação de personagem ainda em aberto
-(geometria 3D viva, já em uso em `city-block.js`, vs. sprite assado como billboard — não
-testado). A forja (`forge-person.js`, modelos 3D próprios → sprite sheets 2D com dye masks)
-continua existindo e não foi descartada pela decisão de runtime; qual dos dois caminhos vira
-o padrão de produção é pergunta aberta, a decidir com evidência de performance quando o número
-de avatares simultâneos importar.
+Runtime: **Three.js** (não PixiJS), decidido pelo dono do produto em 2026-12-24 — ver
+[docs/RENDERING.md](RENDERING.md) §6.
+
+**Personagem jogável (travado):** render 3D cel-shaded assado em sprite — base-mesh Blender
+Studio CC0 (`GEO-body_male_stylized`) + cel-shader de 8 tons, traço SLYNYRD, 8 direções,
+148×240 px, composto como billboard dentro do mundo 3D (modelo HD-2D). Identidade visual em
+[docs/AESTHETIC.md](AESTHETIC.md) §0; pipeline de referência em
+`prototypes/forge-character-v9.py`. A forja antiga (`forge-person.js`, bake do `makePerson`
+low-poly) continua no repo como ferramenta, mas **não** produz o avatar jogável — aquele
+`makePerson` é o pedestre de fundo do diorama.
