@@ -211,6 +211,71 @@ O que o teste **provou**:
 > prédios seguem um a um (autoral), enquanto assets de sistema usam look strings
 > determinísticas + contrato de estilo v1.0 + manifesto validado no CI.
 
+## 8. Referências confirmadas além do MiniWorld (HD-2D, Tiny Glade, GTA)
+
+Pesquisa de fontes feita em 2026-12-24 (Digital Foundry, Unreal Engine Spotlight, entrevistas
+4Gamer/Famitsu, The Verge, Lexology, imprensa de carros). Essas três referências resolvem, com
+fonte técnica real, exatamente a pergunta "como combinar sprite 2D com ambiente 3D real,
+boa iluminação, água e proporções corretas" — que é o próximo passo depois da Fase 1.
+
+### 8.1 HD-2D (Octopath Traveler, Square Enix/Acquire, Unreal Engine 4)
+
+É a prova AAA do pipeline que estamos adotando: **personagens em sprite 2D dentro de um
+ambiente 3D de verdade**, não um truque de pós-processamento. Confirmado por fonte técnica:
+
+- **A luz do cenário 3D ilumina e sombreia os sprites de verdade.** Tochas/luzes pontuais
+  projetam sombra com perspectiva correta sob os personagens 2D — não é uma sombra decalque
+  fixa, é geometria 3D real recebendo um "cartão" sprite como se fosse um objeto físico.
+  (Digital Foundry, Unreal Engine Spotlight)
+- **Categorização de objetos por tamanho relativo ao personagem**, não tratamento uniforme:
+  objetos **menores que o personagem** (frutas, potes, ferramentas) = sprite 2D plano puro;
+  objetos **do mesmo tamanho** (barris, sacos, troncos) = **"2.5D"** — geometria 3D real mas
+  sem face traseira (metade do custo, mesma leitura de luz); objetos **maiores** (prédios,
+  paredes, móveis grandes) = 3D completo com textura pixelada. (Famitsu/4Gamer, entrevista com
+  a equipe de arte)
+- **Câmera com campo de visão estreito e perspectiva suavizada** deliberadamente, pra imitar a
+  sensação "sem perspectiva" de jogo 2D antigo — perspectiva 3D padrão "quebrava" a leitura.
+  Tilt-shift + profundidade de campo reforçam a sensação de miniatura/diorama (igual ao
+  MiniWorld, por um caminho técnico diferente).
+- **Água com shader "aquarela transparente"**: deixa o fundo se dissolver através da água com
+  bordas difusas, dando sensação de pintura, não de reflexo PBR genérico. Referência direta
+  para a nossa água de praia/baía.
+- **Lição central deles, direto da entrevista:** "evoluir um pouco" o pixel art de referência
+  (SNES-era) quebra a nostalgia — fica "antiquado" em vez de "clássico". A modernização certa
+  está na **luz, câmera e pós-processamento**, nunca em deixar o sprite "um pouco mais
+  detalhado que o original". Para nós: o sprite assado (avatar/carro) deve ser nítido e
+  definido na sua própria resolução; é o ambiente 3D ao redor (prédio, rua, água, luz) que
+  carrega o "upgrade" de produção.
+
+**Mapeamento direto pro nosso pipeline:** avatares e veículos = sprite 2D (nossa forja,
+Fase 1+); prédios, rua, água e vegetação de fundo = 3D real (kit já existente,
+`kit-hero-3d.js`/`kit-neighbors.js`); itens do tamanho de um objeto de mão (garrafa, caixote,
+banco) são candidatos a "2.5D" — meio-termo que já fazemos informalmente em parte do kit de
+props, vale formalizar.
+
+### 8.2 Tiny Glade (Pounce Light) — referência de qualidade pro cenário 3D
+
+Bate com "tiny-realista" telha por telha: diorama miniatura em 3D real, iluminação global
+suave ray-traced, paleta pastel quente, arquitetura procedural que se ajusta sozinha à vizinhança
+(Digital Foundry, 80.lv). É 3D puro, não sprite — referência para o **tier de qualidade do
+cenário** (prédios/terreno/água), não para avatares/carros.
+
+### 8.3 Proporção carro × rua × prédio — regra a formalizar
+
+O estudo do Mercado Ondina já usa escala métrica real (1 unidade = 1 m), mas a composição foi
+feita objeto a objeto. Com sprites assados entrando no mesmo cenário 3D, a proporção precisa
+virar **regra explícita e validada**, não resultado de "parecia certo":
+
+- Largura de pista/faixa, largura de calçada e comprimento de carro devem ser fixados como
+  constantes do contrato de estilo (`STYLE` em `prototypes/asset-spec.js`), do mesmo jeito que
+  já fixamos altura de pessoa (1,68 m) e comprimento de carro (3,86–4,46 m).
+  Falta adicionar: largura de pista, largura de calçada/meio-fio, altura de porta/vitrine do
+  térreo (já temos 4,3 m de pé-direito comercial no Mercado Ondina — vale herdar como padrão).
+- Lição do HD-2D (prototype inicial deles tinha "desconforto de escala" até ajustarem FOV e a
+  categorização por tamanho, ver §8.1): testar a composição completa (pessoa + carro + rua +
+  prédio) cedo, não só prédio sozinho — o próximo protótipo de quarteirão é o lugar certo pra
+  validar isso visualmente antes de travar as constantes.
+
 ---
 
 ## Arquivos do protótipo
