@@ -81,6 +81,24 @@ render offline sem antialiasing → PNG por frame + normal map → shader toon).
 - **Highrise** (docs oficiais de arte): regra fixa de luz "frente/topo à esquerda" com padrões
   de sombreamento por parte do avatar — o mesmo tipo de contrato de estilo que já definimos.
 
+## 3.1 Validação de campo (observação direta, não é fonte publicada)
+
+Gabriel entrou no Habblet (clone não-oficial do Habbo, BR, 2009, não afiliado à Sulake —
+ver §3 acima) em 2026-12-24 e observou um item "Mercedes" no catálogo: **sprite 2D**, réplica
+visualmente idêntica ao carro real, incluindo detalhe de textura do banco de couro. Confirma,
+por observação direta e não por fonte publicada:
+
+- **Nenhuma contradição com a pesquisa:** o item é sprite 2D, não 3D em tempo real — consistente
+  com a classificação pública do Habblet como "ambiente 2D em estilo retrô" e com o que o código
+  do Habbo (qualquer geração) faz.
+- **Fidelidade alta é alcançável em sprite 2D** quando a arte-fonte é detalhada — isso é a barra
+  de ambição certa para a nossa forja (bake 3D→sprite): o gargalo não é a técnica de composição,
+  é a qualidade do modelo/textura de origem antes do bake.
+- **Risco de marca, não modelo a seguir:** uma réplica exata de um carro de marca registrada é
+  uso não autorizado em um clone não-oficial — reforça, não enfraquece, a decisão já travada
+  (`docs/DIRECTION.md`) de usar só design fictício. A barra de fidelidade visual pode (e deve)
+  igualar isso; o conteúdo tem que ser nosso.
+
 ## 4. Lacunas que ficam em aberto (não vamos fingir que sabemos)
 
 1. Pipeline de produção de arte original do Habbo — **desconhecido**, provavelmente pixel
