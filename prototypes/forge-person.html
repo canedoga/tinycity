@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forja v1 — Avatar Sprite Atlas</title>
+<style>
+  :root { --bg:#14141e; --surface:#1c1c2a; --border:#2a2a3e; --text:#c8c8d8; --dim:#6e6e88; --accent:#3ea88b; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.5 'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace; }
+  #top { padding: 14px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); background: var(--surface); }
+  #top h1 { font-size: 14px; font-weight: 700; color: var(--accent); margin-right: 8px; white-space: nowrap; }
+  #look-input { flex: 1; min-width: 280px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font: inherit; font-size: 11px; }
+  #look-input:focus { outline: none; border-color: var(--accent); }
+  button { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font: inherit; cursor: pointer; white-space: nowrap; }
+  button:hover { background: var(--border); }
+  button.primary { background: var(--accent); color: #0a0a12; border-color: var(--accent); font-weight: 700; }
+  button.primary:hover { background: #4cc29e; }
+
+  #main { padding: 20px; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .atlas-section { text-align: center; }
+  .atlas-section h2 { font-size: 12px; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 8px; }
+
+  .atlas-wrap { position: relative; display: inline-block; background: repeating-conic-gradient(#1a1a28 0% 25%, #20202e 0% 50%) 50%/16px 16px;
+    border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .atlas-wrap canvas { display: block; }
+  .grid-overlay { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+  #info { padding: 10px 20px; border-top: 1px solid var(--border); background: var(--surface);
+    font-size: 11px; color: var(--dim); display: flex; gap: 16px; flex-wrap: wrap; }
+  #info .tag { color: var(--accent); }
+
+  .zoom-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .zoom-tile { border: 1px solid var(--border); border-radius: 4px;
+    background: repeating-conic-gradient(#1a1a28 0% 25%, #20202e 0% 50%) 50%/16px 16px; overflow: hidden; }
+  .zoom-tile canvas { display: block; image-rendering: pixelated; }
+  .zoom-label { font-size: 10px; color: var(--dim); text-align: center; padding: 3px 0; background: var(--surface); }
+
+  #loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); font-size: 13px; color: var(--accent); transition: opacity 0.4s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="loading">Forging sprites…</div>
+
+<div id="top">
+  <h1>Forja v1</h1>
+  <input id="look-input" type="text" spellcheck="false" placeholder="look string (p1.v1.bd-…)">
+  <button id="bake-btn" class="primary">Bake</button>
+  <button id="random-btn">Random</button>
+  <button id="download-btn">↓ PNG</button>
+</div>
+
+<div id="main">
+  <div class="atlas-section">
+    <h2>Sprite Atlas (8 dirs × 2 poses)</h2>
+    <div class="atlas-wrap" id="atlas-wrap">
+      <canvas id="atlas"></canvas>
+      <canvas id="grid-overlay" class="grid-overlay"></canvas>
+    </div>
+  </div>
+
+  <div class="atlas-section">
+    <h2>Dye Mask Atlas (region colors for runtime recolor)</h2>
+    <div class="atlas-wrap" id="dye-wrap">
+      <canvas id="dye-atlas"></canvas>
+      <canvas id="dye-grid-overlay" class="grid-overlay"></canvas>
+    </div>
+  </div>
+
+  <div class="atlas-section">
+    <h2>Zoom (stand, 8 dirs at 2×)</h2>
+    <div class="zoom-row" id="zoom-row"></div>
+  </div>
+</div>
+
+<div id="info">
+  <span id="info-text">—</span>
+</div>
+
+<script type="module" src="forge-person.js"></script>
+</body>
+</html>
