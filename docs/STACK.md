@@ -12,8 +12,8 @@ Isso elimina Godot/Unity como cliente (export web via WASM/WebGL pesado mata o z
 | Banco | **PostgreSQL** | Conta, inventário, propriedade, economia, **raros com ID único numerado** (LTD) |
 | Backend/auth | **Node.js** + gate **18+** | Mesmo TS; verificação de idade desde o início |
 | Mobile | **Capacitor / PWA** | Empacota o mesmo cliente web, sem reescrever |
-| Assets do mundo | **Kenney City Kit (CC0, glTF)** + estilização shader (toon/soft); IA (Meshy/Rodin) só p/ asset-herói | Base barata e legal |
-| Arte própria (alvo) | Kit modular **próprio** montado sobre forma real (ver abaixo) | Identidade própria + legalmente limpo |
+| Assets do mundo | **Kit procedural próprio** (asset-spec + look strings → snapshots GLB/atlas) + estilização própria; IA (Meshy/Rodin) só p/ peça-herói seletiva | Identidade própria + legalmente limpo; Kenney saiu do plano (ver docs/ASSETS.md) |
+| Arte própria (alvo) | Prédios autorais um a um sobre forma real + família de sistema reproduzível (pessoas, carros, animais, props) | Identidade + consistência |
 | Geografia real | **OpenStreetMap (Overpass)** footprint + **DATA.RIO** altura | Pipeline offline → cenas instanciadas |
 | CDN de asset | Cloudflare R2 (ou similar) | GLB/texturas barato |
 | Moderação | Filtro de chat + denúncia **desde o dia 1** | Lição do Habblet |

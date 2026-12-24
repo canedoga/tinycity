@@ -1,0 +1,14 @@
+{
+  "name": "tinycity-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Protótipo de estética e pipeline de assets do tinycity (jogo social 18+, browser-first).",
+  "scripts": {
+    "validate": "node scripts/validate-assets.mjs",
+    "manifest": "node scripts/validate-assets.mjs --write",
+    "check": "node scripts/check-syntax.mjs",
+    "build": "node scripts/build-site.mjs",
+    "ci": "npm run validate && npm run check && npm run build"
+  }
+}

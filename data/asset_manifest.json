@@ -1,0 +1,108 @@
+{
+  "styleVersion": "1.0",
+  "lookVersion": "v1",
+  "seed": "502",
+  "manifest": "fade00b6",
+  "assets": [
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-2.hd-3.hr-bald-4.ch-short-6.lg-pants-2.sh-3.ri-paper-2.pt-walk",
+      "id": "9aa83759"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-2.hd-1.hr-bald-2.fa-glasses.ch-long-7.lg-skirtlong-0.sh-0.pt-walk",
+      "id": "418e7169"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-3.hd-0.hr-long-4.ch-long-7.lg-skirt-1.sh-3.pt-talk",
+      "id": "3424f40f"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-1.hd-0.hr-short-2.ha-cap-2.ch-short-7.lg-skirtlong-1.sh-1.ri-phone.pt-phone",
+      "id": "b2dc3a5a"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-2.hd-5.hr-long-5.ch-long-2.lg-skirtlong-1.sh-2.ri-backpack-2.pt-stand",
+      "id": "d71eb5bf"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-1.hd-3.hr-bald-2.ha-cap-1.fa-beard.ch-long-7.lg-skirt-7.sh-0.pt-talk",
+      "id": "a9c6e29c"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-3.hd-0.hr-bun-0.ch-long-0.lg-skirt-2.sh-3.pt-stand",
+      "id": "bd4bc726"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-3.hd-1.hr-long-5.fa-glasses.ch-long-3.wa-apron-3.lg-skirtlong-0.sh-3.pt-walk",
+      "id": "ee2a8aaa"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-3.hd-0.hr-short-2.ha-cap-3.fa-glasses.ch-long-5.lg-pants-6.sh-1.pt-talk",
+      "id": "44f48c29"
+    },
+    {
+      "kind": "person",
+      "look": "p1.v1.bd-2.hd-5.hr-long-3.ha-cap-0.ch-short-9.lg-pants-6.sh-0.ri-backpack-3.pt-walk",
+      "id": "fa41051b"
+    },
+    {
+      "kind": "car",
+      "look": "car1.v1.k-suv.p-7.s-0",
+      "id": "bc2fc93f"
+    },
+    {
+      "kind": "car",
+      "look": "car1.v1.k-taxi.p-4.s-0",
+      "id": "96b4f51a"
+    },
+    {
+      "kind": "car",
+      "look": "car1.v1.k-suv.p-1.s-1",
+      "id": "df5ceafa"
+    },
+    {
+      "kind": "car",
+      "look": "car1.v1.k-sedan.p-1.s-0",
+      "id": "a64d91d0"
+    },
+    {
+      "kind": "dog",
+      "look": "dog1.v1.co-2.cl-2.sc-3",
+      "id": "7d211ab8"
+    },
+    {
+      "kind": "dog",
+      "look": "dog1.v1.co-0.cl-2.sc-1",
+      "id": "60944430"
+    },
+    {
+      "kind": "dog",
+      "look": "dog1.v1.co-0.cl-1.sc-1",
+      "id": "27d1f3e3"
+    },
+    {
+      "kind": "dog",
+      "look": "dog1.v1.co-2.cl-0.sc-3",
+      "id": "491a7f4a"
+    },
+    {
+      "kind": "pigeon",
+      "look": "pig1.v1.co-3.sc-1",
+      "id": "5bcc695b"
+    },
+    {
+      "kind": "pigeon",
+      "look": "pig1.v1.co-0.sc-3",
+      "id": "fd20350e"
+    }
+  ]
+}

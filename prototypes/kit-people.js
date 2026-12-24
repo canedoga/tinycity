@@ -162,9 +162,9 @@ export function makePerson(o = {}) {
 }
 
 // Cachorro caramelo (vira-lata) olhando para +x
-export function makeDog(scale = 1) {
+export function makeDog(scale = 1, o = {}) {
   const g = new THREE.Group();
-  const fur = SM('#c78b4e', { rough: 0.92 }), darkFur = SM('#9a6535', { rough: 0.92 });
+  const fur = SM(o.coat || '#c78b4e', { rough: 0.92 }), darkFur = SM(o.dark || '#9a6535', { rough: 0.92 });
   const body = part(g, new THREE.CapsuleGeometry(0.095, 0.3, 6, 12), fur, 0, 0.37, 0, { rz: Math.PI / 2 });
   part(g, new THREE.SphereGeometry(0.115, 12, 10), fur, 0.2, 0.38, 0, { sx: 0.95 });
   for (const sx of [-0.15, 0.14]) for (const sz of [-0.07, 0.07]) {
@@ -178,8 +178,8 @@ export function makeDog(scale = 1) {
   part(g, new THREE.SphereGeometry(0.022, 8, 6), SM('#231e1b', { rough: 0.4 }), 0.49, 0.585, 0, { cast: false });
   // orelhas caídas
   for (const sz of [-1, 1]) part(g, new THREE.ConeGeometry(0.045, 0.13, 6), darkFur, 0.29, 0.68, sz * 0.075, { rz: 0.5, rx: sz * 0.55 });
-  // coleira vermelha
-  part(g, new THREE.TorusGeometry(0.072, 0.016, 6, 14), SM('#c23a31'), 0.235, 0.475, 0, { rz: -0.55 + Math.PI / 2, cast: false });
+  // coleira (vermelha por padrão; cor opcional via look string)
+  part(g, new THREE.TorusGeometry(0.072, 0.016, 6, 14), SM(o.collar || '#c23a31'), 0.235, 0.475, 0, { rz: -0.55 + Math.PI / 2, cast: false });
   // rabo
   part(g, new THREE.CylinderGeometry(0.022, 0.034, 0.28, 8), fur, -0.26, 0.52, 0.02, { rz: 0.5 });
   g.scale.setScalar(scale);
@@ -187,16 +187,16 @@ export function makeDog(scale = 1) {
 }
 
 // Pombo (olha para +x)
-export function makePigeon(scale = 1) {
+export function makePigeon(scale = 1, o = {}) {
   const g = new THREE.Group();
-  const gray = SM('#8b8f95', { rough: 0.85 }), dark = SM('#5a6069', { rough: 0.85 }), neck = SM('#6d7f87', { rough: 0.7 });
+  const gray = SM(o.body || '#8b8f95', { rough: 0.85 }), dark = SM(o.dark || '#5a6069', { rough: 0.85 }), neck = SM(o.neck || '#6d7f87', { rough: 0.7 });
   part(g, new THREE.SphereGeometry(0.07, 10, 8), gray, 0, 0.11, 0, { sx: 1.5, sy: 1.0, sz: 0.9 });
   part(g, new THREE.SphereGeometry(0.036, 8, 6), neck, 0.1, 0.17, 0, { cast: false });
   part(g, new THREE.ConeGeometry(0.013, 0.045, 6), dark, 0.145, 0.168, 0, { rz: -Math.PI / 2, cast: false });
   part(g, new THREE.BoxGeometry(0.12, 0.022, 0.06), dark, -0.13, 0.115, 0, { rz: 0.28, cast: false });
   part(g, new THREE.BoxGeometry(0.1, 0.02, 0.032), dark, 0, 0.16, -0.055, { rz: 0.25, cast: false });
   part(g, new THREE.BoxGeometry(0.1, 0.02, 0.032), dark, 0, 0.16, 0.055, { rz: 0.25, cast: false });
-  for (const sz of [-0.025, 0.025]) part(g, new THREE.CylinderGeometry(0.007, 0.007, 0.08, 6), SM('#c96a5a'), 0, 0.04, sz, { cast: false });
+  for (const sz of [-0.025, 0.025]) part(g, new THREE.CylinderGeometry(0.007, 0.007, 0.08, 6), SM(o.feet || '#c96a5a'), 0, 0.04, sz, { cast: false });
   g.scale.setScalar(scale);
   return g;
 }

@@ -206,6 +206,11 @@ O que o teste **provou**:
 - Produzir 3–4 variações de fachada residencial e 2 de comércio para o kit deixar
   de depender de overrides manuais por prédio.
 
+> Antes disso, o trilho **reproduzível** (pessoas/carros/animais) foi isolado em
+> [docs/ASSETS.md](ASSETS.md) e [prototypes/asset-lab.html](../prototypes/asset-lab.html):
+> prédios seguem um a um (autoral), enquanto assets de sistema usam look strings
+> determinísticas + contrato de estilo v1.0 + manifesto validado no CI.
+
 ---
 
 ## Arquivos do protótipo

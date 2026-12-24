@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratório de assets — tinycity</title>
+<style>
+  :root { --ink:#17322e; --cream:#f4ead6; --green:#0f4a40; --terra:#b5533a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#dfe8ea;
+    font-family:'DejaVu Sans', system-ui, -apple-system, Segoe UI, sans-serif; color:var(--ink); }
+  #app { position:fixed; inset:0; }
+  canvas { display:block; width:100%; height:100%; outline:none; }
+  #vignette { position:fixed; inset:0; z-index:2; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 48%, rgba(255,255,255,0) 54%, rgba(26,48,45,.14) 100%); }
+  #title { position:fixed; left:22px; top:20px; z-index:5; pointer-events:none; max-width:370px; }
+  #title .kicker { font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:800;
+    color:#3c6a61; margin-bottom:5px; }
+  #title h1 { margin:0; font-family:Georgia, 'URW Bookman', 'DejaVu Serif', serif; font-weight:700;
+    font-size:24px; line-height:1.06; color:#123d35; letter-spacing:-.01em; }
+  #title p { margin:8px 0 0; font-size:11.5px; line-height:1.5; color:rgba(23,50,46,.82); max-width:340px; }
+  #title .real { display:inline-block; margin-top:8px; padding:4px 8px; border-radius:7px;
+    background:rgba(15,74,64,.10); border:1px solid rgba(15,74,64,.22); font-weight:700; font-size:10px; letter-spacing:.04em; }
+  #title code, #manifest code { font-family:'DejaVu Sans Mono', ui-monospace, monospace; }
+  #bar { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:6;
+    display:flex; gap:6px; align-items:center; padding:6px; border-radius:14px;
+    background:rgba(247,241,229,.90); box-shadow:0 6px 24px rgba(20,40,38,.18), 0 1px 0 rgba(255,255,255,.7) inset;
+    backdrop-filter:blur(8px); border:1px solid rgba(15,74,64,.14); }
+  #bar button { border:0; background:transparent; padding:8px 12px; border-radius:9px; cursor:pointer;
+    font:inherit; font-size:12px; font-weight:700; color:#1a3d37; letter-spacing:.02em; white-space:nowrap; }
+  #bar button:hover { background:rgba(15,74,64,.08); }
+  #bar button.active { background:var(--green); color:var(--cream); }
+  #bar .sep { width:1px; height:20px; background:rgba(15,74,64,.18); margin:0 2px; }
+  #seedBox { font:700 12px 'DejaVu Sans Mono', ui-monospace, monospace; color:#123d35;
+    padding:7px 9px; border-radius:8px; background:rgba(15,74,64,.08); min-width:62px; text-align:center; }
+  #meta { position:fixed; left:22px; bottom:20px; z-index:5; font-size:10.5px; line-height:1.55;
+    color:rgba(23,50,46,.74); pointer-events:none; max-width:270px; }
+  #meta b { color:#123d35; }
+  #manifest { position:fixed; right:20px; top:20px; z-index:7; width:360px; max-height:78vh;
+    overflow:auto; padding:13px 14px; border-radius:14px; background:rgba(247,241,229,.94);
+    border:1px solid rgba(15,74,64,.16); box-shadow:0 10px 32px rgba(20,40,38,.20);
+    backdrop-filter:blur(8px); display:none; }
+  #manifest.open { display:block; }
+  #manifest h2 { margin:0 0 3px; font-family:Georgia, serif; font-size:16px; color:#123d35; }
+  #manifest .sub { font-size:10px; color:#46665e; margin-bottom:9px; line-height:1.45; }
+  #manifest .row { display:flex; gap:8px; align-items:baseline; padding:3px 0; border-top:1px dashed rgba(15,74,64,.14); }
+  #manifest .kind { flex:0 0 42px; font-weight:800; font-size:9.5px; text-transform:uppercase; color:#2f6b5e; }
+  #manifest .lk { flex:1; font-size:9.5px; line-height:1.35; word-break:break-all; color:#1c3a35; }
+  #manifest .id { flex:0 0 64px; font-size:9px; color:rgba(23,50,46,.55); text-align:right; }
+  #manifest .foot { margin-top:9px; font-size:9.5px; color:#46665e; word-break:break-all; }
+  #loading { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:#e3e9e9; font-size:13px; color:#23433d; letter-spacing:.04em; transition:opacity .4s; }
+  #loading.hide { opacity:0; pointer-events:none; }
+  .tag { position:fixed; z-index:4; transform:translate(-50%, 0); pointer-events:none;
+    font:600 9px 'DejaVu Sans Mono', ui-monospace, monospace; color:#183933;
+    background:rgba(247,241,229,.84); border:1px solid rgba(15,74,64,.16);
+    padding:2px 5px; border-radius:5px; white-space:nowrap; letter-spacing:.01em; }
+  .tag.person { border-left:3px solid #2f7a6c; }
+  .tag.car { border-left:3px solid #b5533a; }
+  .tag.dog { border-left:3px solid #d9a441; }
+  .tag.pigeon { border-left:3px solid #6f7f8c; }
+  @media (max-width: 900px) {
+    #title { max-width:250px; } #title p { display:none; }
+    #meta { display:none; }
+    #bar { bottom:10px; max-width:96vw; overflow-x:auto; }
+    #bar button { padding:7px 9px; font-size:11px; }
+    .tag { font-size:7.5px; } #manifest { width:min(360px, 92vw); }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="vignette"></div>
+
+<div id="title">
+  <div class="kicker">laboratório de assets · style v1.0</div>
+  <h1>Pessoas, carros e bichos reproduzíveis</h1>
+  <p>Mesma câmera ortográfica Habbo (30°, azimute 45°), mesma luz e a mesma paleta fechada. Cada peça é uma <b>look string</b> — o equivalente ao <code>hr-828-31.hd-180-1…</code> do Habbo. A string + a versão do gerador reproduzem o asset bit a bit.</p>
+  <span class="real" id="summary">seed 502 · 10 pessoas · 4 carros · 4 cães · 2 pombos</span>
+</div>
+
+<div id="meta">
+  <b>contrato</b> 1 unidade = 1 m · chão em grade · sombra suave PCF · câmera ortográfica fixa<br>
+  <span id="manifestMeta"></span>
+</div>
+
+<div id="bar">
+  <button id="prevSeed" title="Seed anterior">← seed</button>
+  <span id="seedBox">502</span>
+  <button id="nextSeed" title="Próxima seed">seed →</button>
+  <span class="sep"></span>
+  <button id="manifestBtn">Manifesto</button>
+</div>
+
+<aside id="manifest" aria-label="Manifesto de assets">
+  <h2>Manifesto de assets</h2>
+  <div class="sub">Gerado por <code>asset-spec.js</code> · <b>style v1.0</b> · cada linha é uma identidade estável. A mesma seed em qualquer máquina devolve o mesmo catálogo e o mesmo hash.</div>
+  <div id="manifestRows"></div>
+  <div class="foot" id="manifestHash"></div>
+</aside>
+
+<div id="loading">gerando o catálogo…</div>
+
+<script type="module" src="./asset-lab.js"></script>
+</body>
+</html>
