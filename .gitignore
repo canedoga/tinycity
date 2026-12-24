@@ -1,0 +1,7 @@
+node_modules/
+assets/kenney/*.zip
+assets/kenney/raw/
+data/*.osm
+*.log
+.DS_Store
+.env

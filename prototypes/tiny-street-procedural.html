@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Street — teste de estética</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#dfeaf0;font-family:system-ui,sans-serif}
+  #hud{position:fixed;left:12px;top:12px;z-index:10;color:#1a2430;background:rgba(255,255,255,.72);
+       padding:10px 13px;border-radius:12px;font-size:12px;line-height:1.5;backdrop-filter:blur(6px);max-width:260px}
+  #hud b{font-size:13px}
+  kbd{background:#1a2430;color:#fff;border-radius:4px;padding:1px 5px;font-size:11px}
+  #toggle{margin-top:6px;cursor:pointer;color:#0b6; text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="hud">
+  <b>Rua costeira — teste "tiny realista"</b><br>
+  Arraste pra girar · scroll pra zoom<br>
+  <kbd>W A S D</kbd> anda o bonequinho · <kbd>espaço</kbd> gira a câmera sozinha
+  <div id="toggle">alternar vista miniatura (tilt-shift)</div>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#cfe4ee');
+scene.fog = new THREE.Fog('#cfe4ee', 55, 140);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 500);
+camera.position.set(34, 28, 34);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2, 0);
+controls.maxPolarAngle = Math.PI/2.15;
+controls.enableDamping = true;
+
+// luz — sol quente + céu, estilo "dia de praia"
+const hemi = new THREE.HemisphereLight('#eaf4ff', '#d9c3a3', 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff2d6', 1.6);
+sun.position.set(28, 44, 18);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+const s = 70;
+Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:1,far:160});
+sun.shadow.bias = -0.0003;
+scene.add(sun);
+
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// ---- mar ----
+const sea = new THREE.Mesh(
+  new THREE.PlaneGeometry(400,200,1,1),
+  new THREE.MeshStandardMaterial({color:'#2f9fbf',roughness:0.35,metalness:0.1})
+);
+sea.rotation.x = -Math.PI/2; sea.position.set(0,-0.15,-62); sea.receiveShadow=true;
+scene.add(sea);
+
+// ---- areia ----
+const sand = new THREE.Mesh(
+  new THREE.PlaneGeometry(400,40),
+  new THREE.MeshStandardMaterial({color:'#e9d6a8',roughness:1})
+);
+sand.rotation.x=-Math.PI/2; sand.position.set(0,0,-30); sand.receiveShadow=true;
+scene.add(sand);
+
+// ---- calçadão + rua + calçada ----
+function strip(w,d,z,color,y=0){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.4,d),
+    new THREE.MeshStandardMaterial({color,roughness:1}));
+  m.position.set(0,y,z); m.receiveShadow=true; scene.add(m); return m;
+}
+strip(400,6,-8,'#d9c9b0');     // calçadão
+strip(400,10,0,'#4b4f57');     // rua (asfalto)
+strip(400,6,8,'#cfc3ab');      // calçada do outro lado
+// faixa central
+for(let x=-60;x<60;x+=6){
+  const l=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.42,0.3),
+    new THREE.MeshStandardMaterial({color:'#e8e2cf'}));
+  l.position.set(x,0.01,0); scene.add(l);
+}
+
+// ---- paleta carioca: creme, pastel, terracota ----
+const wallCols=['#f3ead6','#e9dcc2','#dfe9ea','#efd9c6','#e6e0d2','#f0e2d0','#d9e3df','#efe3c9'];
+const roofCol='#9e4b36', roofCol2='#7d4a3a';
+
+function building(x, z, h, w, d, face=1){
+  const g=new THREE.Group();
+  const col=pick(wallCols);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshStandardMaterial({color:col,roughness:0.9}));
+  body.position.y=h/2; body.castShadow=true; body.receiveShadow=true; g.add(body);
+  // telhado
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+0.5,0.6,d+0.5),
+    new THREE.MeshStandardMaterial({color:pick([roofCol,roofCol2]),roughness:1}));
+  roof.position.y=h+0.3; roof.castShadow=true; g.add(roof);
+  // janelas (faixa da frente)
+  const floors=Math.max(1,Math.floor(h/2.4));
+  for(let f=0; f<floors; f++){
+    for(let wx=-w/2+1; wx<w/2-0.5; wx+=1.6){
+      const win=new THREE.Mesh(new THREE.BoxGeometry(0.8,1.0,0.1),
+        new THREE.MeshStandardMaterial({color:'#2b3a44',roughness:0.3,metalness:0.2,
+          emissive:Math.random()<0.25?'#ffcf87':'#000',emissiveIntensity:0.6}));
+      win.position.set(wx, 1.4+f*2.4, face*(d/2+0.02));
+      g.add(win);
+    }
+  }
+  g.position.set(x,0,z);
+  scene.add(g); return g;
+}
+
+// fileira de prédios do lado "nobre" (perto da praia)
+for(let x=-58;x<=58;x+=rand(7,10)){
+  building(x, 15, rand(7,16), rand(5,7), rand(5,7), -1);
+}
+
+// ---- encosta com casinhas coloridas subindo (favela-flavored, respeitoso: casas pequenas e coloridas na ladeira) ----
+const hillCols=['#e85d4e','#f2b134','#4fa3a0','#e8e0d0','#d98cb3','#7cb16b','#f0f0ef','#5e86c4'];
+const hill=new THREE.Group();
+for(let i=0;i<140;i++){
+  const hx=rand(-55,55);
+  const depth=rand(0,30);          // quanto mais fundo, mais alto na ladeira
+  const hz=40+depth;
+  const hy=depth*0.6;              // sobe o morro
+  const sz=rand(1.6,2.6);
+  const house=new THREE.Mesh(new THREE.BoxGeometry(sz,sz*rand(0.8,1.3),sz),
+    new THREE.MeshStandardMaterial({color:pick(hillCols),roughness:0.95}));
+  house.position.set(hx,hy+sz/2,hz); house.castShadow=true; house.receiveShadow=true;
+  house.rotation.y=rand(-0.4,0.4);
+  hill.add(house);
+}
+// a própria ladeira (verde)
+const slope=new THREE.Mesh(new THREE.BoxGeometry(130,2,40),
+  new THREE.MeshStandardMaterial({color:'#6f8f5a',roughness:1}));
+slope.position.set(0,9,55); slope.rotation.x=-0.5; slope.receiveShadow=true;
+hill.add(slope);
+scene.add(hill);
+
+// ---- palmeiras ----
+function palm(x,z){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.32,5,6),
+    new THREE.MeshStandardMaterial({color:'#8a6b45',roughness:1}));
+  trunk.position.y=2.5; trunk.castShadow=true; g.add(trunk);
+  for(let i=0;i<6;i++){
+    const leaf=new THREE.Mesh(new THREE.ConeGeometry(0.5,3.2,4),
+      new THREE.MeshStandardMaterial({color:'#3f8c4f',roughness:1}));
+    leaf.position.y=5; leaf.rotation.z=1.2; leaf.rotation.y=i*Math.PI/3; leaf.castShadow=true;
+    g.add(leaf);
+  }
+  g.position.set(x,0,z); g.scale.setScalar(rand(0.8,1.2)); scene.add(g);
+}
+for(let x=-56;x<=56;x+=9) palm(x+rand(-1,1),-12);
+
+// ---- pessoas (capsulinhas coloridas) ----
+const people=[];
+const pplCols=['#e8544e','#3f72c4','#f2b134','#4fa3a0','#d98cb3','#2b3a44','#7cb16b'];
+function person(x,z){
+  const m=new THREE.Mesh(new THREE.CapsuleGeometry(0.4,0.9,4,8),
+    new THREE.MeshStandardMaterial({color:pick(pplCols),roughness:0.8}));
+  m.position.set(x,0.9,z); m.castShadow=true; scene.add(m);
+  m.userData={vx:rand(-0.03,0.03),vz:rand(-0.02,0.02)}; people.push(m);
+}
+for(let i=0;i<14;i++) person(rand(-40,40), pick([-8,8,-20,6]));
+
+// ---- "você" (bonequinho controlável) ----
+const me=new THREE.Mesh(new THREE.CapsuleGeometry(0.45,1.0,4,8),
+  new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.5,emissive:'#113',emissiveIntensity:0.1}));
+me.position.set(0,1.0,-4); me.castShadow=true; scene.add(me);
+const ring=new THREE.Mesh(new THREE.RingGeometry(0.7,0.9,24),
+  new THREE.MeshBasicMaterial({color:'#11cc88',side:THREE.DoubleSide}));
+ring.rotation.x=-Math.PI/2; ring.position.y=0.02; scene.add(ring);
+
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='Space')autoOrbit=!autoOrbit;});
+addEventListener('keyup',e=>keys[e.code]=false);
+let autoOrbit=false;
+
+// tilt-shift fake (foco no meio, blur nas bordas) via toggle de fog agressivo
+let tilt=false;
+document.getElementById('toggle').onclick=()=>{
+  tilt=!tilt;
+  scene.fog = tilt ? new THREE.Fog('#cfe4ee',30,70) : new THREE.Fog('#cfe4ee',55,140);
+};
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+let t=0;
+function loop(){
+  requestAnimationFrame(loop);
+  t+=0.016;
+  // mar brilhando
+  sea.material.color.setHSL(0.53, 0.5, 0.42+0.03*Math.sin(t*0.8));
+  // pessoas andando
+  for(const p of people){
+    p.position.x+=p.userData.vx; p.position.z+=p.userData.vz;
+    if(Math.abs(p.position.x)>45) p.userData.vx*=-1;
+    if(p.position.z<-24||p.position.z>12) p.userData.vz*=-1;
+  }
+  // mover "você"
+  const spd=0.18;
+  if(keys['KeyW']) me.position.z-=spd;
+  if(keys['KeyS']) me.position.z+=spd;
+  if(keys['KeyA']) me.position.x-=spd;
+  if(keys['KeyD']) me.position.x+=spd;
+  ring.position.x=me.position.x; ring.position.z=me.position.z;
+  if(autoOrbit){ controls.autoRotate=true; controls.autoRotateSpeed=0.6; }
+  else controls.autoRotate=false;
+  controls.update();
+  renderer.render(scene,camera);
+}
+loop();
+</script>
+</body>
+</html>
