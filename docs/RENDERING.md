@@ -117,6 +117,29 @@ de catálogo úteis de observar (estrutura, não conteúdo — ver risco de marc
   impossível de gastar". É o oposto da economia de escassez/raros já travada em
   `docs/DIRECTION.md`; serve como exemplo do que evitar.
 
+Prints adicionais (mesma sessão) revelam mais estrutura:
+
+- **Infração de marca é nuclear, não só "borderline".** A aba "Logomarcas" vende reproduções
+  literais de Nike, Louis Vuitton "Gold Edition", Apple, TikTok, Chanel, Gucci, Lacoste,
+  Jordan. A aba "Times" vende emblemas reais de clubes (Corinthians, Flamengo, Barcelona).
+  Qualquer uma dessas empresas pode fechar o servidor com um C&D. Reforça absolutamente
+  a decisão: mesma profundidade de catálogo, **zero marcas reais**. Nossas "logomarcas" são
+  de marcas fictícias do nosso universo (ver abordagem GTA em `docs/AESTHETIC.md` §8).
+- **Câmbios (barras de ouro)** = segunda camada de store-of-value. O jogador compra barras
+  com moedas e troca barras por outros itens. É relevante como mecânica para o nosso design
+  de moeda dupla, mas sem a hiperinflação — no nosso caso, a commodity de troca seria o
+  raro com ID serial, não uma barra genérica infinita.
+- **Variedade temática é o engine de longo prazo.** A sidebar mostra dezenas de linhas:
+  "Omertà" (máfia), "Academia do Mal", "Pães e Contos", "Luzes Neon", "Skyrim", "Valhalla",
+  "Brasil" (arara azul, fauna), "Interior de Madeira", "Mochi", "Picnic Campestre" — cada
+  linha é um "world-building kit" inteiro. É a variedade (não a qualidade de um item) que
+  gruda. Para nós: cada linha nova de furni = feature de catálogo, não de engine.
+- **Mascotes/pets são muito mais profundos** que nosso protótipo. Habblet tem cavalos,
+  aranhas, coelhos (5 variantes!), crocodilos, dragões, gatos. Pets que seguem o jogador
+  pela cidade são uma feature natural para fase posterior. Fauna brasileira como linha de
+  lançamento: capivara, arara, mico-leão, tucano, papagaio, gato de rua (além do cachorro
+  caramelo e pombo que já temos).
+
 ## 4. Lacunas que ficam em aberto (não vamos fingir que sabemos)
 
 1. Pipeline de produção de arte original do Habbo — **desconhecido**, provavelmente pixel
