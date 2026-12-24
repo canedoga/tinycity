@@ -16,6 +16,7 @@ inspirada no Rio de Janeiro — cidade + praia + encosta + natureza, estética
 - Próximo: industrializar a família **pessoas** (rig + clipes + catálogo curado) e validar snapshot offline/CI.
 
 ## Docs
+- [docs/RENDERING.md](docs/RENDERING.md) — o que está de fato confirmado (por fonte) sobre renderização do Habbo, Stardew e escala de servidor; correção de uma hipótese anterior; decisão de pipeline.
 - [docs/ASSETS.md](docs/ASSETS.md) — o que os repos do Habbo ensinaram, Habbo × The Sims × Stardew × MiniWorld, contrato de estilo, look strings reproduzíveis, pipeline e limites.
 - [docs/AESTHETIC.md](docs/AESTHETIC.md) — aprendizados do MiniWorld, pipeline estético aplicado ao prédio real, limites e próximos passos.
 - [docs/GITHUB.md](docs/GITHUB.md) — repositório separado, fluxo de PRs e GitHub Actions (CI + Pages + previews).
