@@ -15,6 +15,23 @@ estilo Habbo/Bloxburg/Brookhaven:
 Economia, carreira, crime e a escada de status são **profundidade de longo prazo** (o motivo de
 voltar amanhã), **não** o que acontece no minuto a minuto.
 
+### Economia a serviço da vida social, não o contrário
+
+A relação entre economia e presença social é direcional: dinheiro, propriedade e carreira
+existem para **alimentar status visível e criação** (os dois primeiros pilares), não para virar
+um minijogo paralelo que compete pela atenção do jogador com o convívio. Na leitura MDA
+(Hunicke/LeBlanc/Zubek): a **mecânica** é trabalho/produção/troca; a **dinâmica** resultante é
+acumulação visível e escassez negociada; a **estética** (a experiência que isso deve produzir)
+é *expression* e *fellowship* — show e pertencimento — nunca *challenge* por si (grind) nem
+*submission* (abandonar o controle pra um sistema externo, como planilha). Se uma feature
+econômica não converte em identidade visível ou em motivo de convívio, ela está servindo a
+dinâmica errada, mesmo que tecnicamente funcione.
+
+Em termos de PENS (Rigby & Ryan — competência/autonomia/relatedness): presença mapeia pra
+*relatedness*, criação mapeia pra *autonomia* + *competência*, ser visto fecha o ciclo de volta
+em *relatedness*. Carreira/crime são jogáveis como fonte adicional de *competência*, mas só
+valem a pena na medida em que alimentam os outros dois — não têm estética própria independente.
+
 ## Pilares de design
 
 Toda funcionalidade deve servir pelo menos um destes pilares. Se não serve nenhum, não entra.
@@ -37,6 +54,14 @@ Sims ou Brookhaven. Pagar nunca deve ser a única maneira de obter reconheciment
 - **60s:** fazer algo que progride/ganha (trabalho, ação social, mexer no seu espaço).
 - **1 sessão:** converter ganho em **status visível** (comprar um raro, melhorar o espaço, mostrar).
 - **1 semana:** marco de status público (raro sazonal, evento/competição onde status é exibido).
+
+## Status das decisões: travado ≠ validado
+
+"Travado" abaixo significa **decisão de design aprovada para orientar prototipagem**, não
+mecânica confirmada por jogador real. Nenhuma das mecânicas desta seção (moeda dupla, academia
+muda o corpo, negócio com bot, tiers de rosto) tem evidência de playtest — são hipóteses de
+design coerentes entre si, a validar quando houver protótipo jogável (ver "Risco B" mais abaixo).
+Travar a decisão evita retrabalho e indecisão; não é alegação de que o loop vai grudar.
 
 ## Decisões travadas
 - **Multiplayer** — não é preferência, é requisito: status sem plateia não existe.
@@ -129,7 +154,20 @@ A forja bake resolve o custo: renderiza uma vez, serve pra sempre — 6 body typ
 - **Risco B (design/retenção):** o loop presença+criação+ser-visto gruda? → teste com protótipo feio
   (a estética não importa aqui), só o loop social.
 
-## Frameworks de referência
-MDA (Hunicke/LeBlanc/Zubek), Elemental Tetrad (Schell), Self-Determination Theory /
-"Glued to Games" (Rigby & Ryan — competência/autonomia/relatedness), Machinations (economia),
-Lean Startup / Riskiest Assumption Test, benchmarks de retenção/monetização (D1/D7/D30, DAU/MAU, ARPDAU).
+## Frameworks de referência (aplicados, não citação de parede)
+
+MDA e PENS já estão aplicados acima (economia a serviço da vida social). Dois pontos adicionais
+de GameFlow (Sweetser & Wyeth) relevantes para o Risco B (loop social gruda?):
+
+- **"Clear goals"** — o loop de 3 escalas (60s/sessão/semana) só funciona se o jogador souber a
+  qualquer momento o que fazer a seguir; isso é testável no protótipo feio do Risco B sem
+  precisar da estética pronta.
+- **"Feedback"** — status visível exige que a mudança de patrimônio/espaço seja **perceptível
+  no mundo compartilhado em tempo real** (alguém te vê com o item novo), não só numa tela de
+  perfil; isso é um requisito de arquitetura (sincronização de sala), não só de arte.
+
+Outras referências usadas pontualmente: Elemental Tetrad (Schell) para separar
+mecânica/narrativa/estética/tecnologia nas seções de customização; Machinations para desenhar
+a economia (quando ela for modelada, ver `docs/BUSINESSES.md` §6 em aberto); Lean Startup /
+Riskiest Assumption Test para os dois riscos abaixo; benchmarks D1/D7/D30 e ARPDAU só quando
+houver dado real de playtest — não há nenhum ainda, não inventar número.

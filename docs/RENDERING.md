@@ -180,3 +180,56 @@ motor 3D com sprites como billboards) e não foram reconciliadas.
 **Isto é uma decisão em aberto, não uma correção silenciosa do que está travado.** Antes da
 Fase 1 do compositor (PixiJS ou Three.js+billboard), validar as duas abordagens lado a lado
 contra o mesmo atlas de sprite e decidir com evidência visual — não por preferência a priori.
+
+### 6.1 O que existe hoje (investigação, 2026-12-24)
+
+Nenhuma das duas arquiteturas abaixo foi de fato prototipada ponta a ponta. O que existe:
+
+- **Nenhum código PixiJS no repositório.** Zero import, zero dependência. A decisão "PixiJS"
+  em `docs/STACK.md`/`RENDERING.md` e na issue do Plane é só documental.
+- **`forge-person.html`/`forge-person.js`** renderizam `makePerson` (geometria 3D completa,
+  Three.js) ao vivo num canvas isolado e exportam um atlas 2D assado — mas o atlas resultante
+  nunca foi recolocado numa cena 3D com luz/sombra do ambiente, nem composto num runtime 2D tipo
+  PixiJS. É o forno, não o prato servido.
+- **`one-building.js`** é o ambiente 3D (iluminação, câmera, prédios) sem nenhum avatar/sprite
+  dentro ainda.
+- Nenhum atlas assado está commitado no repo (`git ls-files` confirma: só screenshots em
+  `docs/img/`, nenhum atlas de sprite em `prototypes/`).
+
+Ou seja: a pergunta "PixiJS ou sprite-em-cena-3D" ainda não tem **nenhum** dos dois lados testado
+de verdade — é escolha entre duas hipóteses igualmente não validadas, não entre uma implementada
+e uma experimental.
+
+### 6.2 Comparação (análise, não veredito)
+
+| Critério | Sprite 2D + PixiJS (modelo Habbo) | Sprite assado dentro de cena 3D (modelo HD-2D/Octopath) |
+|---|---|---|
+| Luz/sombra no personagem | Assada no bake; não reage a luzes dinâmicas da cena (vela, farol de carro) sem rebakar ou truque de LUT em runtime | Luz real da cena 3D ilumina o sprite como um cartão físico — fontes dinâmicas funcionam de graça (confirmado por fonte técnica, `docs/AESTHETIC.md` §8.1) |
+| Profundidade/oclusão | Ordenação manual por `z = f(x,y)` (fórmula do próprio Habbo, §1 acima) — robusta, mas 2D puro: objeto 3D real (carro, prédio) não oclui parcialmente o sprite com profundidade de verdade | Depth buffer do motor 3D resolve oclusão parcial automaticamente (sprite atrás de um poste, por trás de metade de um carro) sem lógica extra |
+| Camadas de personagem (roupa/acessório) | Natural — é o próprio motivo do pipeline de layers (Habbo figure parts) | Precisa de cuidado extra: várias camadas 2D sobrepostas como planos 3D coplanares sofrem z-fighting; exige offset de profundidade por camada |
+| Produção de asset | Um atlas 2D plano por direção/pose — leve pra gerar e versionar | Mesmo atlas, mas precisa também definir como o "cartão" se orienta em relação à câmera (billboard travado vs. plano fixo); mais uma decisão de pipeline |
+| Performance/memória no browser | PixiJS: benchmark Bunnymark 100 mil sprites ~15ms CPU (fonte: blog oficial PixiJS v8, citado em `RENDERING.md` §3) — barato, provado pra volume alto | Three.js com sprites billboard + ambiente 3D completo: sem benchmark próprio feito; custo adicional é o ambiente 3D (geometria/luz/sombra) que já pagamos de qualquer forma pros prédios — o delta real é só o billboard, não medido |
+| Complexidade de implementação | Runtime 2D separado do ambiente 3D = dois motores de render coexistindo na mesma página (Three.js pro mundo, PixiJS pros avatares) ou compositação em camadas DOM/canvas | Um motor só (Three.js) — menos integração, mas exige dominar billboard/sprite-in-3D do Three (`THREE.Sprite` ou plano com shader custom) |
+| Extensibilidade futura | Catálogo de roupas/dye por paleta é o caso de uso nativo do Habbo — mapeia direto | HD-2D é usado em jogos com câmera fixa; se um dia quisermos rotação de câmera livre, sprite billboard tem limite de ângulos assados (8 direções != câmera livre) — mesmo limite existe no PixiJS, não é diferencial |
+| Híbrido (avaliado, não descartado) | — | **Tecnicamente viável:** ambiente 3D real (como já temos) + avatares/veículos como sprite billboard dentro dele, sem runtime PixiJS separado. Resolveria luz/oclusão automaticamente mantendo um motor só. Evita o "dois motores coexistindo" do PixiJS puro. É a opção que os experimentos recentes (fora deste repo) começaram a testar informalmente, mas sem comparação controlada. |
+
+### 6.3 Experimento pequeno e comparável (definição, não implementação)
+
+Reaproveitando o que já existe, sem escrever runtime novo nesta tarefa:
+
+1. Assar **um** atlas de 8 direções com `forge-person.js` (já faz isso) e commitar como fixture
+   de teste (`data/fixtures/` ou similar), pra não depender de bake ao vivo na comparação.
+2. **Braço A (PixiJS):** página mínima com PixiJS carregando esse atlas, 1 sprite parado +
+   1 "prédio" placeholder (retângulo) atrás, luz simulada só por sprite pré-tingido (sem luz
+   dinâmica) — mede o caso de uso real do Habbo.
+3. **Braço B (sprite-em-3D):** página mínima reaproveitando o rig de luz já existente de
+   `one-building.js`/`forge-person.js` (mesmas constantes, ver `docs/ASSETS.md` §3), com o
+   mesmo atlas aplicado a um `THREE.Sprite` (ou plano com billboard) dentro da cena, ao lado de
+   um volume 3D simples (caixa) no lugar do prédio.
+4. Comparar visualmente (contact sheet lado a lado) e medir: FPS com 50/200 instâncias, uso de
+   memória, e se a oclusão parcial sprite-atrás-de-caixa funciona sem código extra no braço B.
+5. Decisão com evidência visual + números, não preferência a priori — registrar o resultado
+   neste documento substituindo esta seção.
+
+Este experimento não foi executado nesta revisão (é código, não documentação) — fica registrado
+como a forma concreta de resolver a pendência da §6.

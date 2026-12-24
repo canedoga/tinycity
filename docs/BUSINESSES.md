@@ -98,3 +98,16 @@ conveniência) entram depois que o loop já estiver provado com os três primeir
   como fazenda de renda passiva sem presença social real (contradiria o pilar de design).
 - **Itens sensíveis em jogo 18+** (bar/álcool) — já coberto pelo gate de idade geral do jogo;
   não deve exigir regra adicional além da já travada em `DIRECTION.md`.
+- **Fontes e sumidouros de moeda, economia-wide (não só bot):** nenhum documento modela a
+  economia completa ainda — `DIRECTION.md` trava "moeda dupla" e "raros com ID serial" como
+  conceito, mas não lista de onde o dinheiro grátis entra (trabalho? ação social? login diário?)
+  nem onde ele é destruído (manutenção? impostos? depreciação de item?). Sem sumidouro, toda
+  economia com fonte infinita vira o anti-padrão já observado no Habblet (`RENDERING.md` §3.1,
+  saldo de 9M de moeda "impossível de gastar"). **Não modelar isso agora** — registrar como
+  pré-requisito antes de qualquer sistema de moeda entrar em código, com Machinations como
+  ferramenta de diagrama quando chegar a hora (ver `DIRECTION.md` "Frameworks de referência").
+- **Mobilidade econômica:** o pilar "progressão acessível" (`DIRECTION.md`) diz que um jogador
+  não-pagante consegue participar da sociedade, mas não define se ele consegue **subir** de
+  classe econômica só jogando (sem gastar dinheiro real) em prazo razoável, ou se status alto
+  fica estruturalmente atrelado a tempo de conta/gasto. Em aberto; decidir antes de precificar
+  qualquer raro ou negócio de alto escalão.

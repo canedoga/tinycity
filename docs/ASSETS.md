@@ -83,6 +83,19 @@ e mudanças semânticas pedem bump de versão (`STYLE.version` / `lookVersion`).
 - **Luz:** o mesmo rig do diorama — sol quente direcional + preenchimento frio +
   hemisférica + ACES. **Nada de luz direcional pintada na textura**; na textura
   vai albedo, sujeira e AO de contato. Sem contorno cartoon.
+  **Lacuna de reprodutibilidade (achado de auditoria, 2026-12-24):** `STYLE.light`
+  acima é só prosa — os números reais (cor/intensidade de cada luz, tonemapping,
+  shadow bias/radius) vivem em código, não no contrato. Hoje estão consistentes
+  entre os dois consumidores Three.js existentes: `one-building.js` (linhas 24–51)
+  e `forge-person.js` (linhas 30–55) usam a mesma tripla — sol `#fff0d2` intensidade
+  `2.55`, hemisférica `#daebf5`/`#c8a77e` intensidade `1.05`, preenchimento `#bfd8ea`
+  intensidade `0.42`, `ACESFilmicToneMapping` exposure `1.06`, `PCFSoftShadowMap`.
+  Frustum de sombra e `mapSize` diferem (72m/4096px no diorama vs. 3m/2048px no
+  forge) por razão legítima de escala de cena, não por divergência. **Em aberto:**
+  se um terceiro renderer for adicionado, extrair essas constantes para
+  `STYLE.light` como dados (não prosa) evita duplicação de "números mágicos";
+  não fiz essa extração aqui porque é mudança de código, fora do escopo de uma
+  revisão de documentação.
 - **Paleta fechada e indexada:** 6 tons de pele, 6 de cabelo, 10 de camisa, 8 de
   calça/saia, 4 de sapato, 6 de acento, 10 de pintura de carro, 5 de faixa, 4
   pelagens de cão, 4 de pombo. Índice é contrato: **só acrescenta no fim**.
