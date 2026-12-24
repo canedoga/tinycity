@@ -10,10 +10,12 @@ inspirada no Rio de Janeiro — cidade + praia + encosta + natureza, estética
 
 ## Estado atual
 - Fase: **exploração / protótipo de estética**. Nada de produção ainda.
-- Protótipo procedural (só geometria, sem asset) funcionando: [prototypes/tiny-street-procedural.html](prototypes/tiny-street-procedural.html) — abre no navegador.
-- Próximo: versão com **assets reais do Kenney** + **traçado real de rua do Rio (OSM/DATA.RIO)**.
+- **Estudo de prédio único (estética tiny-realista HD):** [prototypes/one-building.html](prototypes/one-building.html) — Mercado Ondina (R. Barata Ribeiro, 502): forma real OSM + altura DATA.RIO (36,17 m), arte procedural própria, câmera diagonal fixa (30°/48°/56°). Ver [docs/AESTHETIC.md](docs/AESTHETIC.md).
+- Protótipo anterior de quarteirão: [prototypes/tiny-street-real.html](prototypes/tiny-street-real.html) (91 pegadas OSM reais) e [prototypes/tiny-street-procedural.html](prototypes/tiny-street-procedural.html).
+- Próximo: quarteirão jogável com 4–6 lotes + teste de loop social sobre a mesma base.
 
 ## Docs
+- [docs/AESTHETIC.md](docs/AESTHETIC.md) — aprendizados do MiniWorld, pipeline estético aplicado ao prédio real, limites e próximos passos.
 - [docs/DIRECTION.md](docs/DIRECTION.md) — direção de design travada, core loop, o que foi cortado, riscos.
 - [docs/STACK.md](docs/STACK.md) — stack técnica decidida.
 
