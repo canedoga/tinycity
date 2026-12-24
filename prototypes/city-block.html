@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City block — fundação visual Three.js</title>
+<style>
+  :root { --ink:#17322e; --cream:#f4ead6; --green:#0f4a40; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#dfe8ea;
+    font-family: 'DejaVu Sans', system-ui, -apple-system, Segoe UI, sans-serif; color:var(--ink); }
+  #app { position:fixed; inset:0; }
+  canvas { display:block; width:100%; height:100%; outline:none; }
+  #title { position:fixed; left:22px; top:20px; z-index:5; pointer-events:none; max-width:340px; }
+  #title .kicker { font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:800;
+    color:#3c6a61; margin-bottom:5px; }
+  #title h1 { margin:0; font-family: Georgia, 'URW Bookman', 'DejaVu Serif', serif; font-weight:700;
+    font-size:22px; line-height:1.1; color:#123d35; letter-spacing:-.01em; }
+  #title p { margin:8px 0 0; font-size:11.5px; line-height:1.5; color:rgba(23,50,46,.78); max-width:310px; }
+  #hint { position:fixed; left:50%; top:20px; transform:translateX(-50%); z-index:5; font-size:10.5px;
+    color:rgba(23,50,46,.62); background:rgba(247,241,229,.6); padding:5px 11px; border-radius:20px;
+    pointer-events:none; backdrop-filter: blur(6px); white-space: nowrap; }
+  #meta { position:fixed; right:20px; bottom:20px; z-index:5; text-align:right; font-size:10.5px;
+    line-height:1.55; color:rgba(23,50,46,.68); pointer-events:none; }
+  #meta b { color:#123d35; }
+  #loading { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:#e3e9e9; font-size:13px; color:#23433d; letter-spacing:.04em; transition:opacity .4s; }
+  #loading.hide { opacity:0; pointer-events:none; }
+  @media (max-width: 720px) {
+    #title h1 { font-size:18px; } #title p { display:none; }
+    #meta { display:none; } #hint { display:none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="title">
+  <div class="kicker">fundação visual · three.js runtime (decisão 2026-12-24)</div>
+  <h1>City block</h1>
+  <p>Mesmo quarteirão do Mercado Ondina (one-building.html) + um personagem do sistema
+  (kit-people.js, look string reproduzível) andando pela cena. Prova a identidade visual
+  tinycity rodando inteira em Three.js: câmera ortográfica 30°/45°, luz compartilhada
+  (kit-lighting.js), oclusão real do motor 3D.</p>
+</div>
+
+<div id="hint">WASD / setas movem o personagem · eixos do mundo, não da câmera</div>
+
+<div id="meta">
+  <b>three.js runtime</b><br>
+  câmera: ortográfica 30°/45° (STYLE.camera)<br>
+  personagem: <span id="look-label"></span><br>
+  <span id="fps"></span>
+</div>
+
+<div id="loading">montando o quarteirão…</div>
+
+<script type="module" src="./city-block.js"></script>
+</body>
+</html>

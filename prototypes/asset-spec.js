@@ -6,7 +6,19 @@ export const STYLE = {
   lookVersion: 'v1',
   camera: { projection: 'orthographic', elevation: 30, azimuth: 45, note: 'Habbo 2:1 / 30°; Stardew 48° é só apresentação' },
   world: { unit: 'm', tile: 1.0, personHeight: 1.68 },
-  light: { key: 'sol quente camera-esquerda/frente/topo', fill: 'céu frio', outline: 'nenhum' },
+  light: {
+    note: 'sol quente câmera-esquerda/frente/topo + preenchimento frio do céu; sem contorno. ' +
+      'Cores/intensidades/tonemapping centralizados aqui em 2026-12-24 (antes duplicados ' +
+      'idênticos em one-building.js e forge-person.js). Shadow bias/normalBias/radius e o ' +
+      'frustum/mapSize da sombra NÃO entram aqui: escalam com o tamanho da cena (diorama vs. ' +
+      'avatar isolado) e já divergiam entre os dois arquivos antes desta mudança — ficam como ' +
+      'parâmetro de cada chamada de kit-lighting.js.',
+    hemiSky: '#daebf5', hemiGround: '#c8a77e', hemiIntensity: 1.05,
+    sunColor: '#fff0d2', sunIntensity: 2.55,
+    fillColor: '#bfd8ea', fillIntensity: 0.42,
+    toneMappingExposure: 1.06,
+    outline: 'nenhum',
+  },
   texture: { systemPpm: 64, heroPpm: 80, shadowShades: '3–5 stops por material' },
   rule: 'mesma câmera, mesma luz, mesma escala, mesma paleta; nada de luz direcional pintada na textura',
   proportions: {
