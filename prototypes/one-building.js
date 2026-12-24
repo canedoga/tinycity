@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BUILDING as B, PAL, setMaxAniso } from './kit-core.js';
+import { applyStyleRenderer, addStyleLighting } from './kit-lighting.js';
 import { makeHeroFrontTexture, makeHeroSideTexture } from './kit-hero-textures.js';
 import {
   GROUND, makeSidewalkTexture, makeRoadTexture, makeRoofDeckTexture, makeRoofTileTexture,
@@ -20,11 +21,7 @@ const app = document.getElementById('app');
 
 // ---------- Renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+applyStyleRenderer(renderer);
 app.appendChild(renderer.domElement);
 setMaxAniso(renderer.capabilities.getMaxAnisotropy());
 
@@ -32,25 +29,16 @@ setMaxAniso(renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene();
 scene.background = makeBackdropTexture();
 
-// ---------- Luzes: sol quente da tarde + céu suave ----------
-const hemi = new THREE.HemisphereLight('#daebf5', '#c8a77e', 1.05);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight('#fff0d2', 2.55);
-sun.position.set(-38, 105, -70);
-sun.target.position.set(26, 8, 6);
-sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
-sun.shadow.camera.left = -72; sun.shadow.camera.right = 72;
-sun.shadow.camera.top = 72; sun.shadow.camera.bottom = -72;
-sun.shadow.camera.near = 20; sun.shadow.camera.far = 260;
-sun.shadow.bias = -0.00035;
-sun.shadow.normalBias = 0.035;
-sun.shadow.radius = 2.2;
-scene.add(sun, sun.target);
-// luz de preenchimento fria vinda do lado sombreado (rebote do céu)
-const fill = new THREE.DirectionalLight('#bfd8ea', 0.42);
-fill.position.set(70, 40, 30);
-scene.add(fill);
+// ---------- Luzes: sol quente da tarde + céu suave (rig compartilhado, kit-lighting.js) ----------
+addStyleLighting(scene, {
+  sunPosition: new THREE.Vector3(-38, 105, -70),
+  sunTarget: new THREE.Vector3(26, 8, 6),
+  fillPosition: new THREE.Vector3(70, 40, 30),
+  shadowMapSize: 4096,
+  shadowFrustum: 72,
+  shadowNear: 20, shadowFar: 260,
+  shadowBias: -0.00035, shadowNormalBias: 0.035, shadowRadius: 2.2,
+});
 
 // ---------- Texturas do kit ----------
 const T = {

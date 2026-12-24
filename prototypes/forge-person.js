@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { makePerson } from './kit-people.js';
 import { decodePerson, generateLook, PALETTES, STYLE } from './asset-spec.js';
+import { applyStyleRenderer, addStyleLighting } from './kit-lighting.js';
 
 // ---- Config ----
 const TILE = 256;
@@ -26,35 +27,21 @@ const DYE_REGIONS = {
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setSize(TILE, TILE);
 renderer.setPixelRatio(1);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+applyStyleRenderer(renderer);
 
 // ---- Scene ----
 const scene = new THREE.Scene();
 
-// Lighting: warm sun from camera-left/front/top + cool sky fill
-const hemi = new THREE.HemisphereLight('#daebf5', '#c8a77e', 1.05);
-scene.add(hemi);
-
-const sun = new THREE.DirectionalLight('#fff0d2', 2.55);
-sun.position.set(-3, 8, -5);
-sun.target.position.set(0, 0.84, 0);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -3; sun.shadow.camera.right = 3;
-sun.shadow.camera.top = 3; sun.shadow.camera.bottom = -1;
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 20;
-sun.shadow.bias = -0.0005;
-sun.shadow.normalBias = 0.02;
-sun.shadow.radius = 2;
-scene.add(sun, sun.target);
-
-const fill = new THREE.DirectionalLight('#bfd8ea', 0.42);
-fill.position.set(5, 3, 2);
-scene.add(fill);
+// Lighting: warm sun from camera-left/front/top + cool sky fill (rig compartilhado, kit-lighting.js)
+const { hemi, sun, fill } = addStyleLighting(scene, {
+  sunPosition: new THREE.Vector3(-3, 8, -5),
+  sunTarget: new THREE.Vector3(0, 0.84, 0),
+  fillPosition: new THREE.Vector3(5, 3, 2),
+  shadowMapSize: 2048,
+  shadowFrustum: 3, shadowBottom: -1,
+  shadowNear: 1, shadowFar: 20,
+  shadowBias: -0.0005, shadowNormalBias: 0.02, shadowRadius: 2,
+});
 
 // Shadow ground
 const ground = new THREE.Mesh(
