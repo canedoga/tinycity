@@ -5,7 +5,7 @@ Isso elimina Godot/Unity como cliente (export web via WASM/WebGL pesado mata o z
 
 | Camada | Escolha | Por quê |
 |---|---|---|
-| Engine 3D (cliente) | **Babylon.js** (ou Three.js) | Game-engine web, roda no navegador instantâneo; mesma família dos clientes Habbo modernos (Nitro/Octane são web+PixiJS). Three.js é o do protótipo atual |
+| Engine 3D (cliente) | **Three.js** (decidido pelo dono do produto, 2026-12-24 — substitui a ambiguidade anterior com Babylon.js) | Já é o motor de todos os protótipos (`one-building.js`, `forge-person.js`, `city-block.js`); escolha de runtime, não muda a direção artística (proporções miniatura, personagens estilizados, câmera ortográfica isométrica — ver `docs/AESTHETIC.md`) |
 | UI / telas | **React** | Padrão dos clientes Habbo modernos (Octane = React 19) |
 | Linguagem | **TypeScript** em tudo | Tipos compartilhados cliente/servidor (economia, inventário, raros) |
 | Multiplayer (tempo real) | **Colyseus** (Node.js) | Sala = espaço instanciado = a mecânica do Habbo que decidimos. Autoritativo, ~US$15/mês+, sem taxa por jogador |
@@ -27,6 +27,13 @@ Separar **forma** de **arte**:
 3. **Marcos/landmarks:** fotogrametria das suas próprias fotos ou IA (Meshy/Rodin), editado no Blender.
 
 ## Pipeline de arte (forja de sprites)
-Ver [docs/RENDERING.md](RENDERING.md) para a decisão de pipeline confirmada: modelos 3D próprios
-assados em sprite sheets 2D com dye masks, compostos em runtime via PixiJS. Pipeline validado por
-fonte independente (Dead Cells / Motion Twin) e por observação de campo (Habblet).
+Runtime: **Three.js** (não PixiJS), decidido pelo dono do produto em 2026-12-24 — ver
+[docs/RENDERING.md](RENDERING.md) §6.
+
+**Personagem jogável (travado):** render 3D cel-shaded assado em sprite — base-mesh Blender
+Studio CC0 (`GEO-body_male_stylized`) + cel-shader de 8 tons, traço SLYNYRD, 8 direções,
+148×240 px, composto como billboard dentro do mundo 3D (modelo HD-2D). Identidade visual em
+[docs/AESTHETIC.md](AESTHETIC.md) §0; pipeline de referência em
+`prototypes/forge-character-v9.py`. A forja antiga (`forge-person.js`, bake do `makePerson`
+low-poly) continua no repo como ferramenta, mas **não** produz o avatar jogável — aquele
+`makePerson` é o pedestre de fundo do diorama.

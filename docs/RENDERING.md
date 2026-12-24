@@ -164,3 +164,67 @@ dye por paleta** porque:
 Próximo passo técnico: Fase 1 — assar `makePerson` em atlas de 8 direções (ou um subconjunto
 canônico, a decidir) com máscara de dye por região, e comparar lado a lado com os crops do
 Habbo/Stardew.
+
+## 6. Runtime decidido: Three.js (owner, 2026-12-24)
+
+A questão "PixiJS vs. sprite-em-cena-3D" registrada nesta seção (ver histórico abaixo) foi
+**decidida pelo dono do produto, não pela comparação técnica que esta seção tinha desenhado**:
+tinycity roda em **Three.js**, sem runtime PixiJS. A comparação de dois arms (§6.2 na versão
+anterior deste documento) não foi executada — a decisão veio por fora dela, e por isso
+`docs/STACK.md` já não lista mais PixiJS/Babylon.js como alternativa.
+
+Three.js é escolha **técnica de runtime**, não mudança de direção artística: proporções
+miniatura de inspiração Habbo, personagens estilizados reconhecíveis, interiores compactos e
+socialmente significativos, apresentação ortográfica isométrica e identidade arquitetônica/
+cultural continuam a direção travada (`docs/DIRECTION.md`, `docs/AESTHETIC.md`).
+
+### 6.1 O que existe hoje (atualizado, 2026-12-24)
+
+- **`prototypes/city-block.html`/`city-block.js`** — primeira implementação da fundação visual:
+  reaproveita o quarteirão de `one-building.js` e acrescenta um personagem de `kit-people.js`
+  controlável (WASD/setas), com luz compartilhada (`kit-lighting.js`) e **oclusão correta via
+  depth buffer do Three.js** (testado: personagem parcialmente atrás de uma árvore, sem nenhum
+  z-sorting manual). Ver PR da implementação para screenshots.
+- **`prototypes/kit-lighting.js`** (novo) — centraliza o rig de luz que antes só existia
+  duplicado em `one-building.js` e `forge-person.js`; `STYLE.light` em `asset-spec.js` agora
+  guarda cor/intensidade/tonemapping como dado real, não prosa (lacuna identificada na auditoria
+  anterior, agora corrigida).
+- **`forge-person.html`/`forge-person.js`** (bake do `makePerson` low-poly) continuam no repo
+  como ferramenta de autoria, mas **não produzem o personagem jogável** — o `makePerson` é o
+  pedestre de fundo do diorama, não o avatar. O personagem jogável tem pipeline própria
+  (`forge-character-v9.py`, ver §6.2).
+- **O personagem que o city-block usava (`makePerson` 3D vivo) está descartado** como avatar
+  jogável — era o boneco errado no cenário certo.
+
+### 6.2 Representação de personagem — DECIDIDA (dono do produto, 2026-12-24)
+
+O personagem jogável é **sprite assado a partir de render 3D cel-shaded** (base-mesh Blender
+Studio CC0 + cel-shader de 8 tons, traço SLYNYRD), composto como **billboard dentro da cena 3D**
+(modelo HD-2D). Identidade visual travada em [`docs/AESTHETIC.md`](AESTHETIC.md) §0; pipeline de
+referência em [`prototypes/forge-character-v9.py`](../prototypes/forge-character-v9.py).
+
+Isto **fecha** a dúvida "3D vivo vs. sprite billboard" que esta seção carregava: é **sprite
+assado**, não geometria 3D viva. Razões:
+- É o modelo HD-2D já documentado (§8.1 de AESTHETIC.md) e o pipeline bake-3D→sprite já validado
+  por fonte (Dead Cells, §5 acima).
+- A arte de personagem (anatomia, cel-shade, cara) é controlada no Blender uma vez e assada —
+  não refém da geometria toy-low-poly do kit do diorama.
+- Sprite billboard é barato por instância (uma textura, um quad), o que importa para salas com
+  muitos avatares; oclusão correta vem de graça do depth buffer se o billboard estiver no mesmo
+  Z-buffer da cena (mesmo mecanismo que o city-block provou com a árvore).
+
+**Próximo passo técnico (não feito ainda):** portar `forge-character-v9.py` para o repo de
+forma reproduzível (hoje depende do bundle Blender Studio de ~49 MB, não commitado), assar um
+atlas de 8 direções + camadas de dress-up, e compor **um** sprite desses dentro da cena
+city-block como billboard — substituindo o `makePerson` low-poly. Medir FPS/memória aí, com o
+avatar real, não antes.
+
+### 6.3 Histórico (preservado por evidência, não mais o plano ativo)
+
+A auditoria de documentação anterior (ver commits do PR de docs, 2026-12-24) investigou e
+comparou PixiJS vs. sprite-em-cena-3D em detalhe — nenhum código PixiJS existia no repositório,
+nenhum atlas assado tinha sido recolocado numa cena iluminada, e um experimento de dois braços
+foi desenhado mas não executado. Essa comparação ficou **substituída** pela decisão direta do
+dono do produto (§6 acima), não invalidada por evidência — registrar aqui só para quem perguntar
+"por que Three.js e não PixiJS" encontre o raciocínio, não porque a decisão ainda esteja em
+aberto.
