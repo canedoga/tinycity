@@ -5,7 +5,7 @@ Isso elimina Godot/Unity como cliente (export web via WASM/WebGL pesado mata o z
 
 | Camada | Escolha | Por quê |
 |---|---|---|
-| Engine 3D (cliente) | **Babylon.js** (ou Three.js) | Game-engine web, roda no navegador instantâneo; mesma família dos clientes Habbo modernos (Nitro/Octane são web+PixiJS). Three.js é o do protótipo atual |
+| Engine 3D (cliente) | **Three.js** (decidido pelo dono do produto, 2026-12-24 — substitui a ambiguidade anterior com Babylon.js) | Já é o motor de todos os protótipos (`one-building.js`, `forge-person.js`, `city-block.js`); escolha de runtime, não muda a direção artística (proporções miniatura, personagens estilizados, câmera ortográfica isométrica — ver `docs/AESTHETIC.md`) |
 | UI / telas | **React** | Padrão dos clientes Habbo modernos (Octane = React 19) |
 | Linguagem | **TypeScript** em tudo | Tipos compartilhados cliente/servidor (economia, inventário, raros) |
 | Multiplayer (tempo real) | **Colyseus** (Node.js) | Sala = espaço instanciado = a mecânica do Habbo que decidimos. Autoritativo, ~US$15/mês+, sem taxa por jogador |
@@ -27,6 +27,10 @@ Separar **forma** de **arte**:
 3. **Marcos/landmarks:** fotogrametria das suas próprias fotos ou IA (Meshy/Rodin), editado no Blender.
 
 ## Pipeline de arte (forja de sprites)
-Ver [docs/RENDERING.md](RENDERING.md) para a decisão de pipeline confirmada: modelos 3D próprios
-assados em sprite sheets 2D com dye masks, compostos em runtime via PixiJS. Pipeline validado por
-fonte independente (Dead Cells / Motion Twin) e por observação de campo (Habblet).
+Ver [docs/RENDERING.md](RENDERING.md) §6 para a decisão de runtime (Three.js, não PixiJS,
+decidida pelo dono do produto em 2026-12-24) e a representação de personagem ainda em aberto
+(geometria 3D viva, já em uso em `city-block.js`, vs. sprite assado como billboard — não
+testado). A forja (`forge-person.js`, modelos 3D próprios → sprite sheets 2D com dye masks)
+continua existindo e não foi descartada pela decisão de runtime; qual dos dois caminhos vira
+o padrão de produção é pergunta aberta, a decidir com evidência de performance quando o número
+de avatares simultâneos importar.
