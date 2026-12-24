@@ -99,6 +99,24 @@ por observação direta e não por fonte publicada:
   (`docs/DIRECTION.md`) de usar só design fictício. A barra de fidelidade visual pode (e deve)
   igualar isso; o conteúdo tem que ser nosso.
 
+Prints enviados (loja "Mercedes-AMG Vanderbilt", linha "Fazenda Recanto") confirmam três padrões
+de catálogo úteis de observar (estrutura, não conteúdo — ver risco de marca acima):
+
+- **Linha de mobi com autoria creditada** ("Linha de mobis por Christian @hbtchrix") — crédito de
+  artista/criador como parte da UI do catálogo.
+- **Variante bespoke ≠ recolor por dye.** Os 7 itens da linha Mercedes (SLR McLaren, Maybach S600,
+  ...) são **ilustrações distintas por SKU**, não a mesma malha recolorida. O motor Habbo suporta
+  os dois modelos simultaneamente: itens "baratos"/sistema usam paleta (dye), itens de linha
+  prestígio são sprites únicos sem dye. Vale replicar essa dualidade no nosso catálogo.
+- **Catálogo organizado em linhas temáticas nomeadas** (ex.: "Fazenda Recanto", "Reino de Pedra",
+  "Bar Japonês") — sidebar de linhas + grid de ícones + preview grande com carrossel de variantes
+  + seletor de quantidade. Confirma de novo a estrutura set-type/furnidata já documentada em
+  `docs/ASSETS.md`, agora com exemplo real de UI de loja.
+- **Anti-padrão de economia observado (não replicar):** HUD do Habblet mostra saldo de
+  9.000.000 de moedas — bate com relato público de ~9,9M de moeda inicial "praticamente
+  impossível de gastar". É o oposto da economia de escassez/raros já travada em
+  `docs/DIRECTION.md`; serve como exemplo do que evitar.
+
 ## 4. Lacunas que ficam em aberto (não vamos fingir que sabemos)
 
 1. Pipeline de produção de arte original do Habbo — **desconhecido**, provavelmente pixel
