@@ -1,91 +1,103 @@
 # agents.md — tinycity
 
-## Identity
-
-Social multiplayer life/business sim (18+) set in a fictional coastal city inspired by Rio.
-Habbo shared spaces + Sims living + SimCompanies supply chains + Stardew progression.
-Desktop-first browser client, mobile companion later.
-
 **Repo:** `canedoga/tinycity` (branch `main`)
 **Plane:** `TINYCITY` project at `plane.gabrielcanedo.com/tinycity/`
 **CI:** GitHub Actions (`.github/workflows/ci.yml` + `pages.yml`)
-**Preview:** GitHub Pages (prototypes live at `canedoga.github.io/tinycity/`)
+**Preview:** GitHub Pages (`canedoga.github.io/tinycity/`)
 
-## Architecture (locked — don't re-litigate)
+## Produto
 
-| Decision | Choice | Source |
-|---|---|---|
-| Rendering | Bake 3D → 2D sprite sheets, compose at runtime via PixiJS (painter's order) | `docs/RENDERING.md` |
-| Camera | Orthographic, 30° elevation, 45° azimuth (Habbo-style isometric) | `asset-spec.js STYLE` |
-| System assets | Look strings → parametric 3D → forge → sprite atlas + dye mask | `docs/ASSETS.md` |
-| Hero buildings | Authored one-by-one, 3D in scene, real footprint + height data | `docs/AESTHETIC.md` |
-| Light contract | Fixed: warm sun from camera-left/front/top, cool sky fill | `asset-spec.js STYLE` |
-| Multiplayer | Colyseus rooms (Node.js, authoritative) | `docs/STACK.md` |
-| DB | PostgreSQL (accounts, inventory, economy, rare IDs) | `docs/STACK.md` |
-| UI | React | `docs/STACK.md` |
-| Language | TypeScript everywhere (shared types client/server) | `docs/STACK.md` |
-| Mobile | Capacitor / PWA (later, same codebase) | `docs/STACK.md` |
-| Asset CDN | Cloudflare R2 (later, for GLB/textures at scale) | `docs/STACK.md` |
-| Monetization | Free w/ ads + ad-free subscription tiers, no features paywalled | `docs/DIRECTION.md` |
-| Economy | Scarce real-estate, dual currency, rare IDs w/ serial + trade history | `docs/DIRECTION.md` |
-| Age gate | 18+ verification at signup, enforced server-side | `docs/DIRECTION.md` |
-| Moderation | Chat filter + report system from day 1 | `docs/DIRECTION.md` |
+O nome de trabalho é `tinycity`. Preserve-o até que o nome definitivo seja aprovado.
 
-## Prototypes
+Jogo social multiplayer 18+, browser-first, numa cidade costeira fictícia inspirada no Rio de Janeiro. Estética "tiny-realista" (maquete densa, câmera oblíqua, luz quente, sem contorno cartoon). Fase atual: exploração e protótipo de estética e pipeline de assets. Nada de produção ainda.
 
-All in `prototypes/`. Pure HTML+JS, zero build step, ES modules importing Three.js from CDN.
+A diversão é um estado contínuo — presença, criação e ser visto — e não drama, confronto ou decisão climática. Economia, carreira e status são profundidade de longo prazo, não o minuto a minuto.
 
-| File | What |
-|---|---|
-| `one-building.html` | Single real building (Mercado Ondina) diorama — the visual target |
-| `asset-lab.html` | Contact sheet of all system assets (people, cars, dogs, pigeons) |
-| `forge-person.html` | Sprite atlas baker — renders makePerson from 8 dirs × 2 poses |
+### Pilares de design
 
-Run locally: `python3 -m http.server 8000` from repo root.
+Toda funcionalidade deve servir pelo menos um destes pilares. Se não serve nenhum, não entra.
 
-## Code patterns
+- **Presença** — estar no mundo deve ser agradável mesmo sem executar tarefas.
+- **Identidade visível** — a identidade do jogador é reconhecível por aparência, propriedade e criação.
+- **Interdependência social** — jogadores têm motivos naturais para interagir e depender uns dos outros.
+- **Propriedade significativa** — propriedades e objetos possuem história, utilidade e significado.
+- **Progressão acessível** — um jogador novo ou não pagante consegue participar da sociedade.
+- **Autenticidade costeira** — a cidade tem identidade própria, coerência cultural e espacial.
 
-- **Zero npm deps in prototypes.** Three.js from CDN import map. Pure JS, no TS yet.
-- **Style contract lives in `asset-spec.js STYLE`.** Camera, light, scale, palette — all constants there.
-- **Look strings are deterministic.** `generateLook(kind, seed)` → stable string → `decodeLook(kind, look)` → options object. Same seed = same visual. Broken determinism is a bug.
-- **Proportions in `STYLE.proportions`.** Road width, sidewalk, curb, floor height — all in meters.
-- **No comments unless the WHY is non-obvious.** Code is self-documenting via naming.
-- **Don't add error handling for internal paths.** Validate at system boundaries only.
+### Carreiras, profissões e crime
 
-## Clean-room rules
+Referências: Sims (profissões com progressão e identidade), SimCompanies (cadeia produtiva entre jogadores), BitLife (escolhas com consequências de longo prazo), GTA (crime como caminho alternativo de status). O sistema de carreiras é direção futura — não implementar agora.
 
-- **No real brands.** Cars, businesses, products use fictional names and designs.
-  GTA approach: recognizable DNA, 100% invented identity (name, logo, badge).
-  Real brand names or logos are explicitly forbidden.
-- **GPL repos (Habbo emulators) are read-only reference.** Study mechanics and data architecture only. Never ship their code, art, names, or data.
-- **No Sulake art/code/names.** Our art is 100% ours. "Habbo" appears only in docs as reference.
-- **IA-generated art** (Meshy/Rodin) only for hero landmarks, with manual editing. Never for system assets.
+O risco principal é equilíbrio: se crime for mais lucrativo ou mais divertido que as alternativas legais, todos vão querer ser criminosos e a economia legítima colapsa. Antes de implementar, é necessário estudar como esses jogos equilibram risco/recompensa entre caminhos legais e ilegais, e como a interdependência social pode criar pressão natural contra o desequilíbrio. Documentar a análise antes de prototipar.
 
-## 18+ content direction (in design)
+### Anti-goals
 
-The game is 18+ by gate. Content can include adult themes (bars, smoking, nightlife, mature
-social dynamics) in the spirit of GTA's city simulation. The boundary between "mature slice of
-life" and "crime sandbox" is a design decision still open — currently leaning toward the former
-(social sim with real-world edge, not a violence game). Registered in `docs/DIRECTION.md`.
+Não é um simulador de planilhas com cidade decorativa, GTA multiplayer centrado em violência, idle game disfarçado de mundo social, jogo que depende de obrigações diárias, plataforma de especulação financeira, metaverso genérico sem identidade cultural, nem reprodução de Habbo, Sims ou Brookhaven. Pagar nunca deve ser a única maneira de obter reconhecimento.
 
-## CI/CD
+## Estética e assets
 
-**On every push to `main`:**
-1. `npm run ci` — syntax check (`scripts/check-syntax.mjs`) + asset manifest validation (`scripts/validate-assets.mjs`)
-2. GitHub Pages deploy (`scripts/build-site.mjs` → `dist/`) — prototypes go live at `canedoga.github.io/tinycity/`
+O contrato visual é o `prototypes/asset-spec.js` (`STYLE` e `PALETTES`). Mudanças semânticas pedem bump de versão.
 
-**Planned:** PR preview deploys (Vercel or Cloudflare Pages for per-PR URLs).
+- Câmera canônica: ortográfica, 30° elevação, 45° azimute. Assets devem ler bem neste ângulo.
+- Escala métrica: 1 unidade = 1 metro. Pessoa ≈ 1,68 m. Compressão vertical de prédios é decisão futura.
+- Paleta indexada e fechada. Só acrescente índices no fim; nunca altere existentes.
+- Dois trilhos de arte: **sistema/reproduzível** (look strings determinísticas) e **autoral/peça única** (prédios um a um). Ambos respeitam a mesma câmera, luz, escala e paleta.
+- Look string é a identidade de aparência no banco. Mesma seed + mesma versão = mesmo asset. `data/asset_manifest.json` é o manifesto congelado; `npm run validate` falha se divergir.
+- Commits de arte incluem: diff do gerador/paletas, manifesto atualizado, contact sheet e validação verde.
 
-**To run locally:** `npm run ci` (zero deps, Node.js only).
+### Clean room
 
-## Plane workflow
+Referências de Habbo e outros jogos servem para extrair mecânica e arquitetura de dados, nunca arte, sprites, código, paletas hex, nomes, ícones, fontes, sons ou logos. Ler → escrever a regra em prosa própria → implementar do zero.
 
-Project identifier: `TINYCITY`
-Use Plane for tracking phases, epics, and tasks. Keep it lean:
-- **Epics** = major deliverables (e.g., "Forge v1", "First Colyseus room", "Catálogo v1")
-- **Tasks** = concrete units of work (e.g., "Bake makeCar → sprite atlas", "Add walk animation frames")
-- **States:** Backlog → In Progress → Done. No elaborate Kanban.
-- Don't create tasks for things already done — Plane tracks forward work.
+## Arquitetura
+
+- TypeScript em tudo. Three.js (cliente 3D), React (UI), Colyseus (multiplayer), PostgreSQL (persistência).
+- Browser-first, zero-fricção. Mobile via PWA/Capacitor sobre o mesmo cliente web.
+- Espaços instanciados (modelo Habbo: cada rua/casa/bar é uma sala servida), não mundo aberto contínuo.
+- O protótipo atual é JS puro sem dependências e sem bundler. Quando entrar Vite+TS, entra `tsc --noEmit` + ESLint + Vitest.
+- Assets de terceiros: somente CC0 ou equivalente. IA generativa 3D (Meshy/Rodin) somente para peças-herói pontuais, nunca como fábrica de cidade.
+
+## Multiplayer e economia
+
+O servidor é autoritativo. Essas invariantes valem desde o primeiro sistema econômico:
+
+- Cliente solicita ações; servidor determina resultados. Mensagens do cliente são entrada não confiável.
+- Mutações econômicas (compra, transferência, pagamento) são atômicas e idempotentes.
+- Raros com ID único numerado: um raro nunca pertence a dois jogadores simultaneamente.
+- Transações relevantes têm histórico verificável.
+- Desconexão não duplica, perde ou corrompe patrimônio.
+- Estado persistente não depende exclusivamente da memória de uma sala Colyseus.
+- Mensagens e operações têm limites contra abuso.
+
+Decisões de economia (inflação, escassez, monetização, moeda premium, mercado) devem ser documentadas antes de implementadas. Agentes não tomam decisões econômicas implicitamente.
+
+## Engenharia
+
+- O VPS é a estação de desenvolvimento. Repositório, protótipos, builds e sessões ficam lá.
+- GitHub como remoto e CI. GitHub Pages para o site de protótipos. Cloudflare Pages ou Vercel quando houver servidor.
+- Sem dependências Node no protótipo (Three.js via importmap CDN). Sem gastos adicionais.
+- Segredos em variáveis de ambiente no VPS ou nos serviços de deploy. Nunca em commits.
+- Prefira código claro a abstrações prematuras. Documente invariantes e decisões não óbvias.
+- Trate falhas em fronteiras de confiança, persistência e operações distribuídas.
+
+## Entrega
+
+- Utilize o Plane como fila simplificada de trabalho. Antes de implementar, consulte a issue atribuída, seu estado, escopo, critérios de aceite e dependências; atualize o estado conforme o progresso real. Evite planos, tarefas, relatórios e documentação redundantes.
+- Trabalhe de forma autônoma e contínua em direção ao objetivo do produto. Identifique, priorize e mantenha no Plane as tarefas necessárias com base neste documento e no estado atual do projeto.
+- Prossiga de uma tarefa para a seguinte sem aguardar novas instruções, desde que o trabalho esteja dentro do escopo e da autoridade estabelecidos.
+- Trabalhe em branch isolada. No PR, vincule a issue e registre as mudanças, o SHA verificado e as evidências.
+- `npm run ci` (validate + check + build) antes de submeter.
+- Para mudanças visuais, inclua contact sheet renderizada na câmera canônica.
+- Inspecione implementações existentes antes de criar sistemas, geradores ou componentes novos.
+- Preserve decisões aprovadas. Proponha mudanças com evidência e trade-offs; não as substitua silenciosamente.
+- Registre limitações, questões não resolvidas e premissas não verificadas.
+- Uma funcionalidade está concluída quando o CI passa, a contact sheet demonstra coerência visual e o comportamento esperado funciona no navegador. Marque a issue como Done somente após comprovar os critérios de aceite.
+
+## Autoridade
+
+Implementação rotineira, commits em branches de funcionalidade e protótipos exploratórios são permitidos. Exigem aprovação: mudanças no contrato visual (`STYLE`/`PALETTES`), novas dependências pagas, decisões econômicas estruturais, alterações de infraestrutura, e mudanças neste arquivo.
+
+Investigue antes de perguntar. Tome decisões rotineiras de implementação com autonomia. Interrompa quando uma decisão exigir aprovação humana ou uma ambiguidade relevante afetar o produto.
 
 ## Docs map
 
@@ -98,14 +110,3 @@ Use Plane for tracking phases, epics, and tasks. Keep it lean:
 | `docs/STACK.md` | Stack decisions (TS, Colyseus, Postgres, etc.) |
 | `docs/BUSINESSES.md` | Playable business system design (reference, not committed) |
 | `data/research/` | Full research reports with source/confidence tables |
-
-## For AI agents working on this repo
-
-- Read `docs/DIRECTION.md` before making design decisions — most are already locked.
-- Read `asset-spec.js STYLE` before writing any rendering or asset code.
-- Run `npm run ci` before committing. If it fails, fix it.
-- Use look strings for all system assets. Don't hardcode colors/poses.
-- Commit messages: conventional commits (`feat`, `fix`, `docs`, `refactor`).
-  Portuguese in body is fine. Subject in English.
-- Don't create planning documents. Work from conversation context and existing docs.
-- Don't restructure the codebase without asking. The flat `prototypes/` layout is intentional for this phase.
